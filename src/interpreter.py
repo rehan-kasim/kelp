@@ -11,10 +11,10 @@ def get_value(value,variables):
 def interpreter(statements):
 
     variables = {}
-    
+
     for stmt in statements:
         if stmt['type'] == 'LET':
             variables[stmt['name']] = get_value(stmt['value'], variables)
-        
+
         if stmt['type'] == 'PRINT':
             print(get_value(stmt['value'], variables))
