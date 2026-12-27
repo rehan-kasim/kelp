@@ -1,3 +1,7 @@
-let a = 1
-a = 3
-print(1 + a)
+let a = true
+let b = false
+
+print(a)
+print(b)
+a = false
+print(a)
