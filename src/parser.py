@@ -8,11 +8,24 @@ def parser(tokens):
 
     while i < n:
         if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
-            statements.append(('type','PRINT'))
             i += 1
 
             if i >= n or tokens[i][0] != 'L_BRACKET':
-                
-        
+                raise SyntaxError("Expected a '(' after print statements")
+            i +=1
+            
+            if i >= n or tokens[i][0] != 'STRING':
+                raise SyntaxError("Expected a String after '('")
+            message = tokens[i][1]
+            i += 1
+            
+            if i >= n  or tokens[i][0] != 'R_BRACKET':
+                raise SyntaxError("Expected ')' after a String")
+            i += 1
+
+            statements.append({'type': 'PRINT' , 'value' : message })
+        else :
+            raise SyntaxError(f"Unexpected Token {tokens[i]}")
+    return statements
 
 print(parser(lexer('print("msg")')))

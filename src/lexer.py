@@ -20,7 +20,7 @@ def lexer(code):
             i += 1
         
         elif char in symbols:
-            tokens.append(symbols[char])
+            tokens.append((symbols[char], char))
             i += 1
         
         elif char == '"':
@@ -49,4 +49,3 @@ def lexer(code):
             raise SyntaxError("Error")
 
     return tokens
-print(lexer('print("hello world")'))
