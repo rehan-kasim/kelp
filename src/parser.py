@@ -11,19 +11,20 @@ def parser(tokens):
             i += 1
 
             if i >= n or tokens[i][0] != 'L_BRACKET':
-                raise SyntaxError("Expected a '(' after print statements")
+                raise SyntaxError("Error : Expected a '(' after print statements")
             i +=1
             
-            if i >= n or tokens[i][0] != 'STRING':
-                raise SyntaxError("Expected a String after '('")
+            if i >= n or tokens[i][0] not in ('STRING','NUMBER'):
+                raise SyntaxError("Error : Expected a string or number after '('")
             message = tokens[i][1]
             i += 1
             
             if i >= n  or tokens[i][0] != 'R_BRACKET':
-                raise SyntaxError("Expected ')' after a String")
+                raise SyntaxError("Error : Expected ')' after a String")
             i += 1
 
             statements.append({'type': 'PRINT' , 'value' : message })
         else :
-            raise SyntaxError(f"Unexpected Token {tokens[i]}")
+            raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
+
     return statements
