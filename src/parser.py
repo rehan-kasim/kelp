@@ -27,5 +27,3 @@ def parser(tokens):
         else :
             raise SyntaxError(f"Unexpected Token {tokens[i]}")
     return statements
-
-print(parser(lexer('print("msg")')))
