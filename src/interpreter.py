@@ -1,7 +1,7 @@
 # kelpreter
 
 def get_value(value,variables):
-    if value['value'] == 'IDENT':
+    if value['kind'] == 'IDENT':
         name = value['value']
         if name not in variables:
             raise KelpRuntimeError(f"Undefined variable '{name}'")
