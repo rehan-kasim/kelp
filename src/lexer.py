@@ -21,7 +21,7 @@ def lexer(code):
         
         elif char in symbols:
             tokens.append(symbols[char])
-            i +=1
+            i += 1
         
         elif char == '"':
             i += 1
