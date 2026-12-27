@@ -1,4 +1,4 @@
-#Kelp Programing Language Own Custom LExer
+#Kelpxer (Cool Name) 
 
 def is_letter(char):
     return ('a' <= char <= 'z') or ('A' <= char <= 'Z') or char == '_'
@@ -16,21 +16,21 @@ def lexer(code):
     while i < n:
         
         char = code[i]
-        if char == ' ':
+        if char in ' \n\t\r':
             i += 1
         
         elif char in symbols:
             tokens.append((symbols[char], char))
             i += 1
-        
+ 
         elif char == '"':
             i += 1
             start = i
             while i < n and code[i] != '"':
                 i += 1
             if i >= n:
-                raise SyntaxError("String Not Closed With Quotes")
-            tokens.append(('STRING',code[start:i]))
+                raise SyntaxError("Error : String not closed with quotes")
+            tokens.append(('STRING',(code[start:i])))
             i += 1
 
         elif is_letter(char):
@@ -46,6 +46,6 @@ def lexer(code):
                 tokens.append(('IDENT',word))
 
         else:
-            raise SyntaxError("Error")
+            raise SyntaxError(f"Error : Unexpected character {char!r} at position {i}")
 
     return tokens
