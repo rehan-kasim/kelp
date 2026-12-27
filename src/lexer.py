@@ -8,6 +8,6 @@ def lexer(code):
 
     codeLength = len(code)
 
-    print(codeLength)
+    return codeLength
 
-lexer('print')
+print(lexer("print"))
