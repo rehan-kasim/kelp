@@ -1,5 +1,6 @@
 from lexer import lexer
 
+
 def parse_expression(tokens, i, n):
     left, i = parse_term(tokens, i, n)
     while i < n and tokens[i][0] in ('MINUS','PLUS'):
@@ -72,10 +73,24 @@ def parser(tokens):
             value, i = parse_expression(tokens, i, n)
 
             statements.append({'type':'LET','name': name,'value' : value})
+
+        elif tokens[i][0] == "IDENT":
+            name = tokens[i][0]
+            i += 1
+
+            if i >= n or tokens[i][0] != 'EQUALS':
+                raise SyntaxError(f"Error : Expected a '=' after token {name}")
+
+            i += 1
+
+            value, i = parse_expression(tokens, i, n)
+
+            statements.append({'type' : 'ASSIGN', 'name' : name, 'value' : value})
+        
         else :
             raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
 
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('print(1 + 2)')))
+    print(parser(lexer('')))
