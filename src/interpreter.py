@@ -2,21 +2,67 @@ from errors import KelpRuntimeError
 
 # kelpreter
 
+def apply_operater(op, left, right):
+
+    if isinstance(left, str) or isinstance(right, str):
+        if op == '+' and isinstance(left, str) and isinstance(right, str):
+            return left + right
+        raise KelpRuntimeError(f"Cannot use '{op}' with numbers and string")
+
+    if op == '+':
+        return left + right
+
+    if op == '-':
+        return left - right
+
+    if op == '*':
+        return left * right
+
+    if op == '/':
+        if right == 0:
+            raise KelpRuntimeError("Divide by Zero")
+
+        result = left / right
+
+        if result == int(result):
+            return int(result)
+
+        return result
+    
 def get_value(value,variables):
-    if value['kind'] == 'IDENT':
+
+    kind = value['kind']
+
+    if kind == 'IDENT':
         name = value['value']
         if name not in variables:
             raise KelpRuntimeError(f"Undefined variable '{name}'")
-        return variables[name]
-    return value['value']
 
+        return variables[name]
+
+    if kind == 'BINARY':
+        left = get_value(value['left'], variables)
+        right = get_value(value['right'], variables)
+        return apply_operater(value['op'], left, right)
+
+    return value['value']
+    
 def interpreter(statements):
 
     variables = {}
 
     for stmt in statements:
         if stmt['type'] == 'LET':
-            variables[stmt['name']] = get_value(stmt['value'], variables)
+            result = get_value(stmt['value'],variables)
+            variables[stmt['name']] = result
 
+        if stmt['type'] == 'ASSIGN':
+
+            if stmt['name'] not in variables:
+                raise KelpRuntimeError(f"Cannot assign value undeclared variable '{stmt['name']}'")
+
+            variables[stmt['name']] = get_value(stmt['value'], variables)
+        
         if stmt['type'] == 'PRINT':
             print(get_value(stmt['value'], variables))
+            

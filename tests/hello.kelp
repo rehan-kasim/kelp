@@ -1,5 +1,0 @@
-let name = "Rehan"
-let number = 10
-
-print(name)
-print(number)

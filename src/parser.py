@@ -75,7 +75,7 @@ def parser(tokens):
             statements.append({'type':'LET','name': name,'value' : value})
 
         elif tokens[i][0] == "IDENT":
-            name = tokens[i][0]
+            name = tokens[i][1]
             i += 1
 
             if i >= n or tokens[i][0] != 'EQUALS':

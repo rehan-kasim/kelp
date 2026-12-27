@@ -1,8 +1,10 @@
 import sys
 
+
 from lexer import lexer
 from parser import parser
 from interpreter import interpreter
+from errors import KelpRuntimeError
 
 def run(code):
     try:
@@ -12,6 +14,8 @@ def run(code):
         
     except SyntaxError as error:
         print(f"Kelp SyntaxError {error}")
+    except KelpRuntimeError as error:
+        print(f"Kelp RuntimeError {error}")
 
 def main():
     if len(sys.argv) != 2:
