@@ -8,10 +8,11 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keyWords = {'print'}
+    keyWords = {'print','let'}
     symbols = {
         '(': 'L_BRACKET',
         ')': 'R_BRACKET',
+        '=': 'EQUALS',
     }
     while i < n:
         
@@ -31,7 +32,6 @@ def lexer(code):
                 i += 1
             tokens.append(('NUMBER',int(code[start:i])))
        
- 
         elif char == '"':
             i += 1
             start = i
@@ -49,6 +49,8 @@ def lexer(code):
                 i += 1
             word = code[start:i]
 
+            
+
             if word in keyWords:
                 tokens.append(('KEYWORD',word))
             else:
@@ -64,4 +66,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('print(25)'))
+    print(lexer('let name = "Rehan"'))
