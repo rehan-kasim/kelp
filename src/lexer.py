@@ -13,6 +13,10 @@ def lexer(code):
         '(': 'L_BRACKET',
         ')': 'R_BRACKET',
         '=': 'EQUALS',
+        '+': 'PLUS',
+        '-': 'MINUS',
+        '/': 'SLASH',
+        '*': 'STAR'
     }
     while i < n:
         
@@ -31,7 +35,7 @@ def lexer(code):
             while i < n and '0' <= code[i] <= '9':
                 i += 1
             tokens.append(('NUMBER',int(code[start:i])))
-       
+
         elif char == '"':
             i += 1
             start = i
@@ -64,4 +68,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('let name = "Rehan"'))
+    print(lexer('2 - 3'))
