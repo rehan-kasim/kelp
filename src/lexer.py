@@ -53,7 +53,11 @@ def lexer(code):
                 i += 1
             word = code[start:i]
 
-            if word in keyWords:
+            if word == 'true':
+                tokens.append(('BOOLEAN',True))
+            elif word == 'false':
+                tokens.append(('BOOLEAN',False))
+            elif word in keyWords:
                 tokens.append(('KEYWORD',word))
             else:
                 tokens.append(('IDENT',word))
@@ -68,4 +72,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('2 - 3'))
+    print(lexer('let a = true'))

@@ -16,7 +16,7 @@ def parse_factor(tokens, i, n):
 
     token_type, token_value = tokens[i]
 
-    if token_type in ('NUMBER', 'STRING', 'IDENT'):
+    if token_type in ('NUMBER', 'STRING', 'IDENT','BOOLEAN'):
         return {'kind': token_type,'value' : token_value} ,i + 1
 
     if token_type == 'L_BRACKET':

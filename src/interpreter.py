@@ -2,7 +2,17 @@ from errors import KelpRuntimeError
 
 # kelpreter
 
+def format_value(value):
+    if isinstance(value, bool):
+        if value:
+            return 'true'
+        return 'false'
+    return value
+    
 def apply_operater(op, left, right):
+
+    if isinstance(left, bool) or isinstance(right, bool):
+        raise KelpRuntimeError(f"Cannot use Booleans with '{op}'")
 
     if isinstance(left, str) or isinstance(right, str):
         if op == '+' and isinstance(left, str) and isinstance(right, str):
@@ -10,7 +20,7 @@ def apply_operater(op, left, right):
         raise KelpRuntimeError(f"Cannot use '{op}' with numbers and string")
 
     if op == '+':
-        return left + right
+        return left + right   
 
     if op == '-':
         return left - right
@@ -64,5 +74,6 @@ def interpreter(statements):
             variables[stmt['name']] = get_value(stmt['value'], variables)
         
         if stmt['type'] == 'PRINT':
-            print(get_value(stmt['value'], variables))
+            result = (get_value(stmt['value'], variables))
+            print(format_value(result)) 
             
