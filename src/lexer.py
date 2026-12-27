@@ -29,8 +29,6 @@ def lexer(code):
 
             while i < n and '0' <= code[i] <= '9':
                 i += 1
-            if i >= n :
-                raise SyntaxError(f"Error : Expected ')' after {code[i]}")
             tokens.append(('NUMBER',int(code[start:i])))
        
  
@@ -55,6 +53,10 @@ def lexer(code):
                 tokens.append(('KEYWORD',word))
             else:
                 tokens.append(('IDENT',word))
+
+        elif char == '#':
+            while i < n and code[i] != '\n':
+                i += 1
 
         else:
             raise SyntaxError(f"Error : Unexpected character {char!r} at position {i}")
