@@ -49,8 +49,6 @@ def lexer(code):
                 i += 1
             word = code[start:i]
 
-            
-
             if word in keyWords:
                 tokens.append(('KEYWORD',word))
             else:
