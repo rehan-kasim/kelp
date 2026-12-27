@@ -1,3 +1,5 @@
+from errors import KelpRuntimeError
+
 # kelpreter
 
 def get_value(value,variables):

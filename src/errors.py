@@ -1,0 +1,2 @@
+class KelpRuntimeError(Exception):
+    pass
