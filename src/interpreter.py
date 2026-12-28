@@ -1,6 +1,7 @@
 from errors import KelpRuntimeError
 
 # kelpreter
+
 def run_block(statements, variable):
     for stmt in statements:
         run_statement(stmt, variable)
@@ -28,6 +29,13 @@ def run_statement(stmt, variables):
     elif stmt['type'] == 'WHILE':
         while True:
             condition = require_bool(get_value(stmt['condition'], variables), 'while')
+            if not condition:
+                break
+            run_block(stmt['block'], variables)
+
+    elif stmt['type'] == 'FOR':
+        while True:
+            condition = require_bool(get_value(stmt['condition'], variables), 'for')
             if not condition:
                 break
             run_block(stmt['block'], variables)
