@@ -2,11 +2,17 @@ from errors import KelpRuntimeError
 
 # kelpreter
 
+# boolean parser
 def format_value(value):
     if isinstance(value, bool):
         if value:
             return 'true'
         return 'false'
+    return value
+
+def require_bool(value, op):
+    if not isinstance(value, bool):
+        raise KelpRuntimeError(f"'{op} needs true/false value")
     return value
     
 def apply_operater(op, left, right):
@@ -50,6 +56,23 @@ def get_value(value,variables):
 
         return variables[name]
 
+    if kind == 'LOGICAL':
+        op = value['op']
+
+        left = require_bool(get_value(value['left'], variables), op)
+
+        if op == 'and' and left is False:
+            return False
+
+        if op == 'or' and left is True:
+            return True
+
+        return require_bool(get_value(value['left'], variables), op)
+
+    if kind == 'UNARY':
+        operand = require_bool(get_value(value['operand'], variables), 'not')
+        return not operand
+        
     if kind == 'BINARY':
         left = get_value(value['left'], variables)
         right = get_value(value['right'], variables)
