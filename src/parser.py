@@ -11,9 +11,9 @@ def parse_while(tokens, i, n):
         raise SyntaxError("Error : Expected ')' after the condition")
     i += 1
 
-    body, i = parse_block(tokens, i, n)
+    block, i = parse_block(tokens, i, n)
 
-    return {'type':'WHILE', 'condition':condition, 'body':body,}, i
+    return {'type':'WHILE', 'condition':condition, 'block':block,}, i
 
 def parse_block(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_BRACE':

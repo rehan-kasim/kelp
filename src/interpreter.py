@@ -25,6 +25,13 @@ def run_statement(stmt, variables):
         else:
             run_block(stmt['else'], variables)
 
+    elif stmt['type'] == 'WHILE':
+        while True:
+            condition = require_bool(get_value(stmt['condition'], variables), 'while')
+            if not condition:
+                break
+            run_block(stmt['block'], variables)
+
 def type_name(value):
     if isinstance(value, bool):
         return 'true/false'
@@ -99,7 +106,7 @@ def apply_operater(op, left, right):
 
         return result
     
-def get_value(value,variables):
+def get_value(value, variables):
 
     kind = value['kind']
 
