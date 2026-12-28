@@ -1,5 +1,20 @@
 from lexer import lexer
 
+def parse_while(tokens, i, n):
+    if i >= n or tokens[i][0] != 'L_PAREN':
+        raise SyntaxError("Error : Expected '(' after 'while'")
+    i += 1
+
+    condition, i = parse_or(tokens, i, n)
+
+    if i >= n or tokens[i][0] != 'R_PAREN':
+        raise SyntaxError("Error : Expected ')' after the condition")
+    i += 1
+
+    body, i = parse_block(tokens, i, n)
+
+    return {'type':'WHILE', 'condition':condition, 'body':body,}, i
+
 def parse_block(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_BRACE':
         raise SyntaxError("Error : Expected '{' to start a block")
@@ -76,6 +91,9 @@ def parse_statement(tokens, i, n):
         i += 1
         value, i = parse_or(tokens, i, n)
         return {'type': 'ASSIGN', 'name': name, 'value': value}, i
+
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'while':
+        return parse_while(tokens, i + 1, n)
 
     else:
         raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
@@ -163,4 +181,4 @@ def parser(tokens):
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('if (1 < 2) { print("a") } else { print("b") }')))
+    print(parser(lexer('while (i < 3) {print(i)}')))
