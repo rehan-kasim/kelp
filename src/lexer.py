@@ -3,6 +3,9 @@
 def is_letter(char):
     return ('a' <= char <= 'z') or ('A' <= char <= 'Z') or char == '_'
 
+def is_letter_or_digit(char):
+    return is_letter(char) or ('0' <= char <= '9')
+
 def lexer(code):
 
     tokens = []
@@ -20,6 +23,7 @@ def lexer(code):
         '-': 'MINUS',
         '/': 'SLASH',
         '*': 'STAR',
+        ';': 'SEMICOLON'
     }
 
     single_symbols = {
@@ -77,7 +81,7 @@ def lexer(code):
         elif is_letter(char):
             start = i
 
-            while i < n and is_letter(code[i]):
+            while i < n and is_letter_or_digit(code[i]):
                 i += 1
             word = code[start:i]
 
