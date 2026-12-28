@@ -1,5 +1,15 @@
 from lexer import lexer
 
+def parse_comparisons(tokens, i, n):
+    left, i = parse_expression(tokens, i, n)
+    if i < n and tokens[i][0] in ('EQUAL_EQUAL','NOT_EQUAL','LESS','GREATER','LESS_EQUAL','GREATER_EQUAL'):
+        op = tokens[i][1]
+        i += 1
+        right, i = parse_expression(tokens, i, n)
+        left = {'kind':'COMPARE', 'op':op, 'left':left, 'right':right}
+    return left, i
+            
+
 def parse_or(tokens, i, n):
     left, i = parse_and(tokens, i, n)
     while i < n and tokens[i][0] == 'OR':
@@ -23,7 +33,7 @@ def parse_not(tokens, i, n):
         i += 1
         operand, i = parse_not(tokens, i, n)
         return {'kind': 'UNARY', 'op': 'not', 'operand': operand}, i
-    return parse_expression(tokens, i, n)
+    return parse_comparisons(tokens, i, n)
 
 def parse_expression(tokens, i, n):
     left, i = parse_term(tokens, i, n)
@@ -71,13 +81,13 @@ def parser(tokens):
             i += 1
 
             if i >= n or tokens[i][0] != 'L_BRACKET':
-                raise SyntaxError("Error : Expected a '(' after print statements")
+                raise SyntaxError("Error : Expected '(' after print statements")
             i +=1
 
             value, i = parse_or(tokens, i, n)
 
             if i >= n  or tokens[i][0] != 'R_BRACKET':
-                raise SyntaxError("Error : Expected ')' after a String")
+                raise SyntaxError("Error : Expected ')' to end print statements")
             i += 1
 
             statements.append({'type': 'PRINT' , 'value' : value     })
@@ -117,4 +127,4 @@ def parser(tokens):
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('')))
+    print(parser(lexer('print(1 + 2 > 5)')))
