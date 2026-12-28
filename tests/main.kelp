@@ -1,18 +1,6 @@
-let age = 19
-
-if (age >= 18) {
-    print("adult")
-} else {
-    print("minor")
+let i = 0
+while (i <= 5) {
+    print(i)
+    i = i + 1
 }
-
-if (age < 13) {
-    print("child")
-} else if (age < 20) {
-    print("teen")
-} else {
-    print("grown up")
-}
-
-if (true) { let y = 5 }
-print(y)
+print("done")
