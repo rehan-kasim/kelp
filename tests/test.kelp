@@ -69,3 +69,12 @@ if (age < 13) {
 } else {
     print("grown up")
 }
+
+# While Loop Test
+let i = 0
+while (i <= 5) {
+    print(i)
+    i = i + 1
+}
+
+print("done")
