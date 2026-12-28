@@ -12,22 +12,46 @@ def lexer(code):
     symbols = {
         '(': 'L_BRACKET',
         ')': 'R_BRACKET',
-        '=': 'EQUALS',
         '+': 'PLUS',
         '-': 'MINUS',
         '/': 'SLASH',
-        '*': 'STAR'
+        '*': 'STAR',
     }
+
+    single_symbols = {
+        '<': 'LESS',
+        '>': 'GREATER',
+        '=': 'EQUALS',
+    }
+
+    double_symbols = {
+        '==': 'EQUAL_EQUAL',
+        '!=': 'NOT_EQUAL',
+        '<=': 'LESS_EQUAL',
+        '>=': 'GREATER_EQUAL',
+    }
+    
     while i < n:
         
         char = code[i]
         if char in ' \n\t\r':
             i += 1
         
+        elif char in '=!<>':
+            if i + 1 < n and code[i + 1] == '=':
+                pair = char + '='
+                tokens.append((double_symbols[pair], pair))
+                i += 2
+            elif char in single_symbols:
+                tokens.append((single_symbols[char], char))
+                i += 1
+            else : 
+                raise SyntaxError(f"Error : '!' must be followed by '=' at position{i}")
+
         elif char in symbols:
             tokens.append((symbols[char], char))
             i += 1
- 
+        
         elif '0' <= char <= '9':
             start = i
             i += 1
@@ -78,4 +102,7 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('let a = and'))
+    print(lexer('a = b'))
+    print(lexer('a == b'))
+    print(lexer('a <= b'))
+    print(lexer('a >= b'))
