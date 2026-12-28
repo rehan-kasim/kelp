@@ -53,9 +53,9 @@ def parse_factor(tokens, i, n):
     if token_type in ('NUMBER', 'STRING', 'IDENT','BOOLEAN'):
         return {'kind': token_type,'value' : token_value} ,i + 1
 
-    if token_type == 'L_BRACKET':
+    if token_type == 'L_PAREN':
         node, i = parse_or(tokens, i + 1, n)
-        if i >= n or tokens[i][0] != 'R_BRACKET':
+        if i >= n or tokens[i][0] != 'R_PAREN':
             raise SyntaxError("Error : Expected ')' to close the bracket")
         return node ,i + 1
  
@@ -80,13 +80,13 @@ def parser(tokens):
         if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
             i += 1
 
-            if i >= n or tokens[i][0] != 'L_BRACKET':
+            if i >= n or tokens[i][0] != 'L_PAREN':
                 raise SyntaxError("Error : Expected '(' after print statements")
             i +=1
 
             value, i = parse_or(tokens, i, n)
 
-            if i >= n  or tokens[i][0] != 'R_BRACKET':
+            if i >= n  or tokens[i][0] != 'R_PAREN':
                 raise SyntaxError("Error : Expected ')' to end print statements")
             i += 1
 

@@ -10,8 +10,12 @@ def lexer(code):
     n = len(code)
     keyWords = {'print','let'}
     symbols = {
-        '(': 'L_BRACKET',
-        ')': 'R_BRACKET',
+        '(': 'L_PAREN',
+        ')': 'R_PAREN',
+        '{': 'L_BRACE',
+        '}': 'R_BRACE',
+        '[': 'L_BRACKET',
+        ']': 'R_BRACKET',
         '+': 'PLUS',
         '-': 'MINUS',
         '/': 'SLASH',

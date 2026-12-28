@@ -48,3 +48,24 @@ print(true or (1 / 0))
 let android = 1
 let trueish = 2
 print(android + trueish)
+
+# if / else staments
+let age = 19
+
+if (age >= 18) {
+    print("adult")
+} else {
+    print("minor")
+}
+
+if (age > 100) {
+    print("very old")
+}
+
+if (age < 13) {
+    print("child")
+} else if (age < 20) {
+    print("teen")
+} else {
+    print("grown up")
+}
