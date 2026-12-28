@@ -1,5 +1,85 @@
 from lexer import lexer
 
+def parse_block(tokens, i, n):
+    if i >= n or tokens[i][0] != 'L_BRACE':
+        raise SyntaxError("Error : Expected '{' to start a block")
+    i += 1
+
+    statements = []
+    while i < n and tokens[i][0] != 'R_BRACE':
+        statement, i = parse_statement(tokens, i, n)
+        statements.append(statement)
+
+    if i >= n:
+        raise SyntaxError("Error : Expected '}' to close the block")
+    return statements, i + 1             
+
+def parse_if(tokens, i, n):
+    if i >= n or tokens[i][0] != 'L_PAREN':
+        raise SyntaxError("Error : Expected '(' after 'if'")
+    i += 1
+
+    condition, i = parse_or(tokens, i, n)
+
+    if i >= n or tokens[i][0] != 'R_PAREN':
+        raise SyntaxError("Error : Expected ')' after the condition")
+    i += 1
+
+    then_block, i = parse_block(tokens, i, n)
+
+    else_block = []
+
+    if i < n and tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'else':
+        i += 1
+        if i < n and tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'if':
+            i += 1
+            nested, i = parse_if(tokens, i, n)
+            else_block = [nested]
+        else:
+            else_block, i = parse_block(tokens, i, n)
+
+    return {'type':'IF','condition': condition, 'then':then_block, 'else':else_block}, i
+    
+def parse_statement(tokens, i, n):
+
+    if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
+        i += 1
+        if i >= n or tokens[i][0] != 'L_PAREN':
+            raise SyntaxError("Error : Expected a '(' after print")
+        i += 1
+        value, i = parse_or(tokens, i, n)
+        if i >= n or tokens[i][0] != 'R_PAREN':
+            raise SyntaxError("Error : Expected ')' after the value")
+        i += 1
+        return {'type': 'PRINT', 'value': value}, i
+
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
+        i += 1
+        if i >= n or tokens[i][0] != 'IDENT':
+            raise SyntaxError("Error : Expected a variable name after 'let'")
+        name = tokens[i][1]
+        i += 1
+        if i >= n or tokens[i][0] != 'EQUALS':
+            raise SyntaxError(f"Error : Expected '=' after '{name}'")
+        i += 1
+        value, i = parse_or(tokens, i, n)
+        return {'type': 'LET', 'name': name, 'value': value}, i
+
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'if':
+        return parse_if(tokens, i + 1, n)
+
+    elif tokens[i][0] == 'IDENT':
+        name = tokens[i][1]
+        i += 1
+        if i >= n or tokens[i][0] != 'EQUALS':
+            raise SyntaxError(f"Error : Expected '=' after '{name}'")
+        i += 1
+        value, i = parse_or(tokens, i, n)
+        return {'type': 'ASSIGN', 'name': name, 'value': value}, i
+
+    else:
+        raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
+
 def parse_comparisons(tokens, i, n):
     left, i = parse_expression(tokens, i, n)
     if i < n and tokens[i][0] in ('EQUAL_EQUAL','NOT_EQUAL','LESS','GREATER','LESS_EQUAL','GREATER_EQUAL'):
@@ -77,54 +157,10 @@ def parser(tokens):
     statements = []
 
     while i < n:
-        if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
-            i += 1
-
-            if i >= n or tokens[i][0] != 'L_PAREN':
-                raise SyntaxError("Error : Expected '(' after print statements")
-            i +=1
-
-            value, i = parse_or(tokens, i, n)
-
-            if i >= n  or tokens[i][0] != 'R_PAREN':
-                raise SyntaxError("Error : Expected ')' to end print statements")
-            i += 1
-
-            statements.append({'type': 'PRINT' , 'value' : value     })
-
-        elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
-            i += 1
-
-            if i >= n or tokens[i][0] != 'IDENT':
-                raise SyntaxError("Error : Expected a variable name after 'let'")
-            name = tokens[i][1]
-            i += 1
-
-            if i >= n or tokens[i][0] != 'EQUALS':
-                raise SyntaxError(f"Error : Expected '=' after '{name}'")
-
-            i += 1
-            value, i = parse_or(tokens, i, n)
-
-            statements.append({'type':'LET','name': name,'value' : value})
-
-        elif tokens[i][0] == "IDENT":
-            name = tokens[i][1]
-            i += 1
-
-            if i >= n or tokens[i][0] != 'EQUALS':
-                raise SyntaxError(f"Error : Expected a '=' after token {name}")
-
-            i += 1
-
-            value, i = parse_or(tokens, i, n)
-
-            statements.append({'type' : 'ASSIGN', 'name' : name, 'value' : value})
-        
-        else :
-            raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
+        statement, i = parse_statement(tokens, i, n)
+        statements.append(statement)
 
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('print(1 + 2 > 5)')))
+    print(parser(lexer('if (1 < 2) { print("a") } else { print("b") }')))
