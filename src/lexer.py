@@ -8,7 +8,7 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keyWords = {'print','let'}
+    keyWords = {'print', 'let', 'if', 'else'}
     symbols = {
         '(': 'L_PAREN',
         ')': 'R_PAREN',
@@ -106,7 +106,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('a = b'))
-    print(lexer('a == b'))
-    print(lexer('a <= b'))
-    print(lexer('a >= b'))
+    print(lexer('if (x) { }'))
