@@ -1,6 +1,29 @@
 from errors import KelpRuntimeError
 
 # kelpreter
+def run_block(statements, variable):
+    for stmt in statements:
+        run_statement(stmt, variable)
+
+def run_statement(stmt, variables):
+    if stmt['type'] ==  'LET':
+        variables[stmt['name']] = get_value(stmt['value'], variables)
+
+    elif stmt['type'] == 'ASSIGN': 
+        if stmt['name'] not in variables:
+            raise KelpRuntimeError(f"Cannot assign to undeclared variable '{stmt['name']}'")
+        variables[stmt['name']] = get_value(stmt['value'], variables)
+
+    elif stmt['type'] == 'PRINT':
+        result = get_value(stmt['value'], variables)
+        print(format_value(result))
+
+    elif stmt['type'] == 'IF':
+        condition = require_bool(get_value(stmt['condition'], variables), 'if')
+        if condition:
+            run_block(stmt['then'], variables)
+        else:
+            run_block(stmt['else'], variables)
 
 def type_name(value):
     if isinstance(value, bool):
@@ -117,22 +140,6 @@ def get_value(value,variables):
     return value['value']
     
 def interpreter(statements):
-
     variables = {}
-
-    for stmt in statements:
-        if stmt['type'] == 'LET':
-            result = get_value(stmt['value'],variables)
-            variables[stmt['name']] = result
-
-        if stmt['type'] == 'ASSIGN':
-
-            if stmt['name'] not in variables:
-                raise KelpRuntimeError(f"Cannot assign value undeclared variable '{stmt['name']}'")
-
-            variables[stmt['name']] = get_value(stmt['value'], variables)
-        
-        if stmt['type'] == 'PRINT':
-            result = (get_value(stmt['value'], variables))
-            print(format_value(result)) 
+    run_block(statements, variables)
             
