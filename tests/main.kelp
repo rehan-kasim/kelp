@@ -1,7 +1,0 @@
-print(true and false)
-print(true or false and false)
-print(not true or true)
-print(not (true and false))
-print(false and (1 / 0))
-print(true or (1 / 0))
-print(5 and true)

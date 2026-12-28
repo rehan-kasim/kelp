@@ -2,7 +2,38 @@ from errors import KelpRuntimeError
 
 # kelpreter
 
-# boolean parser
+def type_name(value):
+    if isinstance(value, bool):
+        return 'true/false'
+    if isinstance(value, str):
+        return 'text'
+    return 'number'
+
+def compare(op, left, right):
+    left_type = type_name(left)
+    right_type = type_name(right)
+
+    if op == '==' or op == '!=':
+        equal = (left_type == right_type) and (left == right)
+        if op == '==':
+            return equal
+        return not equal
+
+    if left_type != right_type:
+        raise KelpRuntimeError(f"Cannot use '{op}' with '{left_type}' and '{right_type}'")
+
+    if left_type == 'true/false':
+        raise KelpRuntimeError(f"Cannot use '{op}' with true/false")
+    
+    if op == '>':
+        return left > right
+    if op == '<':
+        return left < right
+    if op == '>=':
+        return left >= right
+    if op == '<=':
+        return left <= right
+
 def format_value(value):
     if isinstance(value, bool):
         if value:
@@ -12,7 +43,7 @@ def format_value(value):
 
 def require_bool(value, op):
     if not isinstance(value, bool):
-        raise KelpRuntimeError(f"'{op} needs true/false value")
+        raise KelpRuntimeError(f"'{op}' needs true/false value")
     return value
     
 def apply_operater(op, left, right):
@@ -67,11 +98,16 @@ def get_value(value,variables):
         if op == 'or' and left is True:
             return True
 
-        return require_bool(get_value(value['left'], variables), op)
+        return require_bool(get_value(value['right'], variables), op)
 
     if kind == 'UNARY':
         operand = require_bool(get_value(value['operand'], variables), 'not')
         return not operand
+
+    if kind == 'COMPARE':
+        left = get_value(value['left'], variables)
+        right = get_value(value['right'], variables)
+        return compare(value['op'], left, right)
         
     if kind == 'BINARY':
         left = get_value(value['left'], variables)

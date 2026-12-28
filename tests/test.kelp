@@ -1,0 +1,50 @@
+#File to test everything in kelp programing langauge
+# variables and math
+let a = 2 + 3 * 4
+let b = (2 + 3) * 4
+print(a)
+print(b)
+print(100 / 5 / 2)
+print(7 / 2)
+print("Hello " + "Kelp")
+
+# reassignment
+let count = 1
+count = count + 1
+count = count * 10
+print(count)
+
+# booleans
+let ready = true
+print(ready)
+ready = false
+print(ready)
+
+# comparisons
+print(5 > 3)
+print(5 < 3)
+print(3 <= 3)
+print(3 >= 4)
+print(2 + 3 == 5)
+print(10 - 3 != 7)
+print("a" == "a")
+print("a" < "b")
+print(5 == "5")
+print(true == true)
+
+# logical operators
+print(true and false)
+print(true or false and false)
+print(not true or true)
+print(not (true and false))
+print(not 1 > 2)
+print(1 < 2 and 2 < 3)
+
+# short-circuit: the right side must NOT run
+print(false and (1 / 0))
+print(true or (1 / 0))
+
+# names that start with a keyword must still work
+let android = 1
+let trueish = 2
+print(android + trueish)
