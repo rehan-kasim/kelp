@@ -57,6 +57,12 @@ def lexer(code):
                 tokens.append(('BOOLEAN',True))
             elif word == 'false':
                 tokens.append(('BOOLEAN',False))
+            elif word == 'and':
+                tokens.append(('AND','and'))
+            elif word == 'or':
+                tokens.append(('OR','or'))
+            elif word == 'not':
+                tokens.append(('NOT','not'))
             elif word in keyWords:
                 tokens.append(('KEYWORD',word))
             else:
@@ -72,4 +78,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('let a = true'))
+    print(lexer('let a = and'))
