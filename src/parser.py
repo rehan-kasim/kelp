@@ -1,5 +1,29 @@
 from lexer import lexer
 
+def parse_or(tokens, i, n):
+    left, i = parse_and(tokens, i, n)
+    while i < n and tokens[i][0] == 'OR':
+        op = tokens[i][1]
+        i += 1
+        right, i = parse_and(tokens, i, n)
+        left = {'kind':'LOGICAL', 'op':op, 'left':left, 'right' : right}
+    return left, i
+
+def parse_and(tokens, i, n):
+    left, i = parse_not(tokens, i, n)
+    while i < n and tokens[i][0] == 'AND':
+        op = tokens[i][1]
+        i += 1
+        right, i = parse_not(tokens, i, n)
+        left = {'kind' : 'LOGICAL', 'op' : op, 'left' : left, 'right' : right}
+    return left, i
+    
+def parse_not(tokens, i, n):
+    if i < n and tokens[i][0] == 'NOT':
+        i += 1
+        operand, i = parse_not(tokens, i, n)
+        return {'kind': 'UNARY', 'op': 'not', 'operand': operand}, i
+    return parse_expression(tokens, i, n)
 
 def parse_expression(tokens, i, n):
     left, i = parse_term(tokens, i, n)
@@ -20,7 +44,7 @@ def parse_factor(tokens, i, n):
         return {'kind': token_type,'value' : token_value} ,i + 1
 
     if token_type == 'L_BRACKET':
-        node, i = parse_expression(tokens, i + 1, n)
+        node, i = parse_or(tokens, i + 1, n)
         if i >= n or tokens[i][0] != 'R_BRACKET':
             raise SyntaxError("Error : Expected ')' to close the bracket")
         return node ,i + 1
@@ -50,7 +74,7 @@ def parser(tokens):
                 raise SyntaxError("Error : Expected a '(' after print statements")
             i +=1
 
-            value, i = parse_expression(tokens, i, n)
+            value, i = parse_or(tokens, i, n)
 
             if i >= n  or tokens[i][0] != 'R_BRACKET':
                 raise SyntaxError("Error : Expected ')' after a String")
@@ -70,7 +94,7 @@ def parser(tokens):
                 raise SyntaxError(f"Error : Expected '=' after '{name}'")
 
             i += 1
-            value, i = parse_expression(tokens, i, n)
+            value, i = parse_or(tokens, i, n)
 
             statements.append({'type':'LET','name': name,'value' : value})
 
@@ -83,7 +107,7 @@ def parser(tokens):
 
             i += 1
 
-            value, i = parse_expression(tokens, i, n)
+            value, i = parse_or(tokens, i, n)
 
             statements.append({'type' : 'ASSIGN', 'name' : name, 'value' : value})
         
