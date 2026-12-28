@@ -8,7 +8,7 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keyWords = {'print', 'let', 'if', 'else','while'}
+    keywords = {'print', 'let', 'if', 'else','while','for'}
     symbols = {
         '(': 'L_PAREN',
         ')': 'R_PAREN',
@@ -91,7 +91,7 @@ def lexer(code):
                 tokens.append(('OR','or'))
             elif word == 'not':
                 tokens.append(('NOT','not'))
-            elif word in keyWords:
+            elif word in keywords:
                 tokens.append(('KEYWORD',word))
             else:
                 tokens.append(('IDENT',word))
@@ -106,4 +106,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('while (x) { }'))
+    print(lexer('for (x > 10) { }'))
