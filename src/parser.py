@@ -5,11 +5,34 @@ def parse_for(tokens, i, n):
         raise SyntaxError("Error : Expected '(' after for")
     i += 1
 
+    if i >= n:
+        raise SyntaxError("Error : Expected a intializer in the for loop")
+
+    init, i = parse_statement(tokens, i, n)
+
+    if init['type'] not in ('LET', 'ASSIGN'):
+        raise SyntaxError("Error : The for-loop intializer must be 'let i = 0' or 'i = 0'")
+
+    if i >= n or tokens[i][0] != 'SEMICOLON':
+        raise SyntaxError("Error : Expected ';' after the for-loop intializer")
+    i += 1
+
     condition, i = parse_or(tokens, i, n)
 
-    if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError("Error : Expected ')' after the condition")
+    if i >= n:
+        raise SyntaxError("Error : Expected ';' after the for-loop condition")
     i += 1
+
+    if i >= n:
+        raise SyntaxError("Error : Expected an update statement in the for-loop")
+    i += 1
+
+    update, i = parse_statement(tokens, i, n)
+    if update['type'] != 'ASSIGN':
+        raise SyntaxError("Error : The for-loop update statement must be like 'i = i + 1'")
+    i += 1
+
+    if 
 
     block, i = parse_block(tokens, i, n)
 
@@ -42,7 +65,7 @@ def parse_block(tokens, i, n):
 
     if i >= n:
         raise SyntaxError("Error : Expected '}' to close the block")
-    return statements, i + 1             
+    return statements, i + 1
 
 def parse_if(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
@@ -69,7 +92,7 @@ def parse_if(tokens, i, n):
             else_block, i = parse_block(tokens, i, n)
 
     return {'type':'IF','condition': condition, 'then':then_block, 'else':else_block}, i
-    
+
 def parse_statement(tokens, i, n):
 
     if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
@@ -112,7 +135,7 @@ def parse_statement(tokens, i, n):
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'for':
         return parse_for(tokens, i + 1, n)
-        
+
     else:
         raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
 
@@ -124,7 +147,7 @@ def parse_comparisons(tokens, i, n):
         right, i = parse_expression(tokens, i, n)
         left = {'kind':'COMPARE', 'op':op, 'left':left, 'right':right}
     return left, i
-            
+
 
 def parse_or(tokens, i, n):
     left, i = parse_and(tokens, i, n)
@@ -143,7 +166,7 @@ def parse_and(tokens, i, n):
         right, i = parse_not(tokens, i, n)
         left = {'kind' : 'LOGICAL', 'op' : op, 'left' : left, 'right' : right}
     return left, i
-    
+
 def parse_not(tokens, i, n):
     if i < n and tokens[i][0] == 'NOT':
         i += 1
@@ -174,7 +197,7 @@ def parse_factor(tokens, i, n):
         if i >= n or tokens[i][0] != 'R_PAREN':
             raise SyntaxError("Error : Expected ')' to close the bracket")
         return node ,i + 1
- 
+
     raise SyntaxError(f"Error : Unexpected token {tokens[i]}")
 
 def parse_term(tokens, i, n):
