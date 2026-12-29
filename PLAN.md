@@ -5,8 +5,7 @@
 - [ ] for x in list loop
 
 ## Data types
-- [ ] Lists / arrays
-- [ ] Dictionaries / maps
+- [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)
 - [ ] Floats
 - [ ] null value
 - [ ] Negative number literals and unary minus

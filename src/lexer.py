@@ -11,7 +11,7 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keywords = {'print', 'let', 'if', 'else','while','for'}
+    keywords = {'print', 'let', 'if', 'else','while' ,'for' ,'break' ,'continue'}
     symbols = {
         '(': 'L_PAREN',
         ')': 'R_PAREN',
