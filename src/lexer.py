@@ -38,10 +38,12 @@ def lexer(code):
         '!=': 'NOT_EQUAL',
         '<=': 'LESS_EQUAL',
         '>=': 'GREATER_EQUAL',
-        '+=': 'PLUS_EQUAL',
-        '-=': 'MINUS_EQUAL',
+        '+=': 'PLUS_EQUALS',
+        '-=': 'MINUS_EQUALS',
         '++': 'PLUS_PLUS',
         '--': 'MINUS_MINUS',
+        '*=': 'STAR_EQUALS',
+        '/=': 'SLASH_EQUALS'
     }
     
     while i < n:
