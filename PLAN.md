@@ -20,7 +20,6 @@
 - [ ] Type annotations
 
 ## Strings
-- [ ] Escape sequences
 - [ ] String length, indexing and slicing
 - [ ] string functions
 - [ ] String interpolation
