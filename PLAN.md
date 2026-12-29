@@ -1,27 +1,25 @@
 ## Control flow
-- [ ] `break`
-- [ ] `continue`
-- [ ] `switch` / `match`
-- [ ] `for x in list` loop
+- [ ] break
+- [ ] continue
+- [ ] switch / match
+- [ ] for x in list loop
 
 ## Data types
 - [ ] Lists / arrays
 - [ ] Dictionaries / maps
-- [ ] Decimal literals like `3.14`
-- [ ] `null` / `none` value
+- [ ] Floats
+- [ ] null value
 - [ ] Negative number literals and unary minus
 
 ## Operators
-- [ ] Power operator (`**` or `^`)
-- [ ] Chained comparisons (`1 < x < 10`)
-- [ ] Mixing text and numbers with `+` (`"age: " + 5`)
+- [ ] Power operator
+- [ ] Chained comparisons
+- [ ] Mixing text and numbers with +
 
-## Functions and structure
+## Functions
 - [ ] Functions
-- [ ] `return`
-- [ ] Function parameters
 - [ ] Modules
-- [ ] Classes(No plans for c Using Lua's structure instead of Classes
+- [ ] Classes(No plans for adding Classes, Using Lua's structure instead of Classes)
 - [ ] Constants
 
 ## Variables and scope
@@ -31,18 +29,17 @@
 
 ## Strings
 - [ ] Escape sequences
-- [ ] Single-quoted strings
 - [ ] String length, indexing and slicing
-- [ ] Built-in string functions (upper, lower, split and so on)
+- [ ] string functions
 - [ ] String interpolation
 
 ## Input and output
-- [ ] `input()` to read from the user
-- [ ] `print` with several values at once
+- [ ] input() to read from the user
+- [ ] print with several values at once
 - [ ] File reading and writing
 
 ## Tooling and errors
 - [ ] Line and column numbers in errors
-- [ ] `try` / `catch` error handling
+- [ ] try / catch error handling
 - [ ] Multi-line comments
 - [ ] REPL (interactive mode)
