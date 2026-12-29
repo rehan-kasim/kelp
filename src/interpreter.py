@@ -60,6 +60,8 @@ def run_statement(stmt, variables):
             run_statement(stmt['update'], variables)
             
 def type_name(value):
+    if value == None:
+        return 'null'
     if isinstance(value, bool):
         return 'true/false'
     if isinstance(value, str):
@@ -81,6 +83,9 @@ def compare(op, left, right):
 
     if left_type == 'true/false':
         raise KelpRuntimeError(f"Cannot use '{op}' with true/false")
+
+    if left_type == 'null':
+        raise KelpRuntimeError(f"Cannot use '{op}' with null")
     
     if op == '>':
         return left > right
@@ -92,6 +97,8 @@ def compare(op, left, right):
         return left <= right
 
 def format_value(value):
+    if value == None:
+        return 'null'
     if isinstance(value, bool):
         if value:
             return 'true'
@@ -104,6 +111,9 @@ def require_bool(value, op):
     return value
     
 def apply_operater(op, left, right):
+
+    if left == None or right == None:
+        raise KelpRuntimeError(f"Cannot use '{op}' with null")
 
     if isinstance(left, bool) or isinstance(right, bool):
         raise KelpRuntimeError(f"Cannot use Booleans with '{op}'")
