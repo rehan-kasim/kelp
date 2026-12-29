@@ -9,7 +9,8 @@ def is_letter_or_digit(char):
 def lex_number(start, i, code, tokens):
     if '.' in code[start:i]:
         tokens.append(('FLOAT', float(code[start:i])))
-    tokens.append(('INT', int(code[start:i])))
+    else:
+        tokens.append(('INT', int(code[start:i])))
 
 def lexer(code):
 
@@ -88,7 +89,6 @@ def lexer(code):
 
             while i < n and '0' <= code[i] <= '9':
                 i += 1
-            lex_number(start, i, code, tokens)
 
             if i + 1 < n and code[i] == '.' and '0' <= code[i + 1] <= '9':
                 i += 1
@@ -145,4 +145,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('8**1'))
+    print(lexer('42 3.14 123'))
