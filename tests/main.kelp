@@ -1,0 +1,5 @@
+if (11 % 2 == 0) {
+    print("10 is a even number")
+} else{
+    print("10 is not a even number")
+}

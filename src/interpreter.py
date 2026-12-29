@@ -115,6 +115,13 @@ def apply_operater(op, left, right):
             return int(result)
 
         return result
+
+    if op == '%':
+        if right == 0:
+            raise KelpRuntimeError("Modulo by zero")
+
+        result = left % right
+        return result
     
 def get_value(value, variables):
 
