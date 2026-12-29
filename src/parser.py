@@ -1,5 +1,6 @@
 from lexer import lexer
 
+
 def parse_unary(tokens, i, n):
     if i < n and tokens[i][0] == 'MINUS':
         i += 1
