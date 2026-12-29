@@ -4,7 +4,6 @@
 
 ## Data types
 - [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)
-- [ ] Negative number literals and unary minus
 
 ## Operators
 - [ ] Chained comparisons (no plans for adding this)
