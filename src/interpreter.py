@@ -137,10 +137,6 @@ def apply_operater(op, left, right):
             raise KelpRuntimeError("Divide by Zero")
 
         result = left / right
-
-        if result == int(result):
-            return int(result)
-
         return result
 
     if op == '%':
@@ -164,9 +160,6 @@ def apply_operater(op, left, right):
             result = left ** right
         except OverflowError:
             raise KelpRuntimeError("Result too large")
-
-        if isinstance(result, float) and result == int(result):
-            return int(result)
 
         return result
         
