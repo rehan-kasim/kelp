@@ -152,7 +152,7 @@ def parse_statement(tokens, i, n):
             op = tokens[i][1][0]
             i += 1
             return make_assign(name, op, {'kind': 'NUMBER', 'value': 1}), i
-            
+
         if tokens[i][0] != 'EQUALS':
             raise SyntaxError(f": Expected '=' after '{name}'")
         i += 1
@@ -166,10 +166,10 @@ def parse_statement(tokens, i, n):
         return parse_for(tokens, i + 1, n)
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'break':
-        return {'type':'BREAK'}, i
+        return {'type':'BREAK'}, i + 1
 
-    elif tokens[i][0] == 'KEYBOARD' and tokens[i][1] == 'continue':
-        return {'type':'CONTINUE'}, i
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'continue':
+        return {'type':'CONTINUE'}, i + 1
 
     else:
         raise SyntaxError(f": Unexpected Token {tokens[i]}")

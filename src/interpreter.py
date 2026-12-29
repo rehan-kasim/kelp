@@ -1,4 +1,4 @@
-from errors import KelpRuntimeError
+from errors import BreakSignal, ContinueSignal, KelpRuntimeError
 
 # kelpreter
 
@@ -19,6 +19,12 @@ def run_statement(stmt, variables):
         result = get_value(stmt['value'], variables)
         print(format_value(result))
 
+    elif stmt['type'] == 'BREAK':
+        raise BreakSignal
+
+    elif stmt['type'] == 'CONTINUE':
+        raise ContinueSignal
+
     elif stmt['type'] == 'IF':
         condition = require_bool(get_value(stmt['condition'], variables), 'if')
         if condition:
@@ -31,7 +37,13 @@ def run_statement(stmt, variables):
             condition = require_bool(get_value(stmt['condition'], variables), 'while')
             if not condition:
                 break
-            run_block(stmt['block'], variables)
+            try:
+                run_block(stmt['block'], variables)
+            except BreakSignal:
+                break
+            except ContinueSignal:
+                break
+            
 
     elif stmt['type'] == 'FOR':
         run_statement(stmt['init'], variables)
@@ -39,9 +51,14 @@ def run_statement(stmt, variables):
             condition = require_bool(get_value(stmt['condition'], variables), 'for')
             if not condition:
                 break
-            run_block(stmt['block'], variables)
+            try:
+                run_block(stmt['block'], variables)
+            except BreakSignal:
+                break
+            except ContinueSignal:
+                continue
             run_statement(stmt['update'], variables)
-
+            
 def type_name(value):
     if isinstance(value, bool):
         return 'true/false'
@@ -185,5 +202,8 @@ def get_value(value, variables):
     
 def interpreter(statements):
     variables = {}
-    run_block(statements, variables)
+    try:
+        run_block(statements, variables)
+    except (BreakSignal, ContinueSignal):
+        raise KelpRuntimeError("'break' and 'continue' can only be used inside loops")
             

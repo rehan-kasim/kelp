@@ -1,1 +1,6 @@
-print(1 ** 2)
+# continue and break
+for (let i = 0; i < 10; i++) {
+    if (i == 3) { continue }
+    if (i == 6) { break }
+    print(i)
+}
