@@ -38,12 +38,14 @@ def lexer(code):
         '!=': 'NOT_EQUAL',
         '<=': 'LESS_EQUAL',
         '>=': 'GREATER_EQUAL',
-        '+=': 'PLUS_EQUALS',
-        '-=': 'MINUS_EQUALS',
-        '++': 'PLUS_PLUS',
-        '--': 'MINUS_MINUS',
-        '*=': 'STAR_EQUALS',
-        '/=': 'SLASH_EQUALS'
+    }
+
+    compound_symbols = {
+        '+' : 'PLUS_EQUALS',
+        '-' : 'MINUS_EQUALS',
+        '*' : 'STAR_EQUALS',
+        '/' : 'SLASH_EQUALS',
+        '%' : 'PERCENT_EQUALS',
     }
     
     while i < n:
@@ -52,10 +54,14 @@ def lexer(code):
         if char in ' \n\t\r':
             i += 1
         
-        elif char in '=!<>':
+        elif char in '=!<>%*/+-':
             if i + 1 < n and code[i + 1] == '=':
                 pair = char + '='
                 tokens.append((double_symbols[pair], pair))
+                i += 2
+            elif code[i:i + 2] in compound_symbols:
+                pair = code[i: i + 2]
+                tokens.append((compound_symbols[pair], pair))
                 i += 2
             elif char in single_symbols:
                 tokens.append((single_symbols[char], char))
