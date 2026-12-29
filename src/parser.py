@@ -165,6 +165,12 @@ def parse_statement(tokens, i, n):
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'for':
         return parse_for(tokens, i + 1, n)
 
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'break':
+        return {'type':'BREAK'}, i
+
+    elif tokens[i][0] == 'KEYBOARD' and tokens[i][1] == 'continue':
+        return {'type':'CONTINUE'}, i
+
     else:
         raise SyntaxError(f": Unexpected Token {tokens[i]}")
 
