@@ -188,8 +188,18 @@ def get_value(value, variables):
         return require_bool(get_value(value['right'], variables), op)
 
     if kind == 'UNARY':
-        operand = require_bool(get_value(value['operand'], variables), 'not')
-        return not operand
+        op = value['op']
+        operand = get_value(value['operand'], variables)
+
+        if op == 'not':
+            return require_bool(operand, 'not')
+
+        if op == '-':
+            
+            if type_name(operand) != 'number':
+                raise KelpRuntimeError(f"Cannot negate {type_name(operand)}")
+            return -operand
+        
 
     if kind == 'COMPARE':
         left = get_value(value['left'], variables)
