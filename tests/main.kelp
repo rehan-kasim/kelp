@@ -1,6 +1,5 @@
-# continue and break
-for (let i = 0; i < 10; i++) {
-    if (i == 3) { continue }
-    if (i == 6) { break }
-    print(i)
-}
+let x = null
+print(x)               # null
+print(x == null)       # true
+x = 5
+print(x == null)       # false

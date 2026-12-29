@@ -1,8 +1,6 @@
 ## Control flow
-- [ ] break
-- [ ] continue
 - [ ] switch / match
-- [ ] for x in list loop
+- [ ] for x in frond loop
 
 ## Data types
 - [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)
