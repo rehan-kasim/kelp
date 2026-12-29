@@ -122,7 +122,27 @@ def apply_operater(op, left, right):
 
         result = left % right
         return result
-    
+
+    if op == '**': 
+        if left == 0 and right < 0:
+            raise KelpRuntimeError("Cannot raise 0 to negative power")
+
+        if left < 0 and right != int(right):
+            raise KelpRuntimeError("Cannot raise a negative number to a fractional power")
+
+        if right > 10000:
+            raise KelpRuntimeError("Power too large")
+
+        try: 
+            result = left ** right
+        except OverflowError:
+            raise KelpRuntimeError("Result too large")
+
+        if isinstance(result, float) and result == int(result):
+            return int(result)
+
+        return result
+        
 def get_value(value, variables):
 
     kind = value['kind']

@@ -48,7 +48,7 @@ def lexer(code):
         '%=' : 'MODULO_EQUALS',
         '++' : 'PLUS_PLUS',
         '--' : 'MINUS_MINUS',
-        '**' : 'STAR_STAR'
+        '**' : 'POWER'
     }
     
     while i < n:
