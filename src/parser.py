@@ -151,7 +151,7 @@ def parse_statement(tokens, i, n):
         if tokens[i][0] in ('PLUS_PLUS', 'MINUS_MINUS'):
             op = tokens[i][1][0]
             i += 1
-            return make_assign(name, op, {'kind': 'NUMBER', 'value': 1}), i
+            return make_assign(name, op, {'kind': 'INT', 'value': 1}), i
 
         if tokens[i][0] != 'EQUALS':
             raise SyntaxError(f": Expected '=' after '{name}'")
@@ -224,7 +224,7 @@ def parse_factor(tokens, i, n):
 
     token_type, token_value = tokens[i]
 
-    if token_type in ('NUMBER', 'STRING', 'IDENT', 'BOOLEAN', 'NULL'):
+    if token_type in ('INT', 'FLOAT', 'STRING', 'IDENT', 'BOOLEAN', 'NULL'):
         return {'kind': token_type,'value' : token_value} ,i + 1
 
     if token_type == 'L_PAREN':
