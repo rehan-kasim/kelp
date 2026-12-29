@@ -1,4 +1,4 @@
-#Kelpxer (Cool Name) 
+#Kelpxer (Cool Name)
 
 def is_letter(char):
     return ('a' <= char <= 'z') or ('A' <= char <= 'Z') or char == '_'
@@ -17,7 +17,7 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue'} 
+    keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue'}
     symbols = {
         '(': 'L_PAREN',
         ')': 'R_PAREN',
@@ -40,7 +40,7 @@ def lexer(code):
     }
 
     double_symbols = {
-        '==': 'EQUAL_EQUAL', 
+        '==': 'EQUAL_EQUAL',
         '!=': 'NOT_EQUAL',
         '<=': 'LESS_EQUAL',
         '>=': 'GREATER_EQUAL',
@@ -56,13 +56,21 @@ def lexer(code):
         '--' : 'MINUS_MINUS',
         '**' : 'POWER'
     }
-    
+
+    escapes = {
+        'n' : '\n',
+        't' : '\t',
+        '"' : '"',
+        "'" : "'",
+        '\\' : '\\'
+    }
+
     while i < n:
-        
+
         char = code[i]
         if char in ' \n\t\r':
             i += 1
-        
+
         elif char in '=!<>':
             if i + 1 < n and code[i + 1] == '=':
                 pair = char + '='
@@ -71,7 +79,7 @@ def lexer(code):
             elif char in single_symbols:
                 tokens.append((single_symbols[char], char))
                 i += 1
-            else : 
+            else :
                 raise SyntaxError(f": '!' must be followed by '=' at position{i}")
 
         elif code[i:i + 2] in compound_symbols:
@@ -82,7 +90,7 @@ def lexer(code):
         elif char in symbols:
             tokens.append((symbols[char], char))
             i += 1
-        
+
         elif '0' <= char <= '9':
             start = i
             i += 1
@@ -99,21 +107,39 @@ def lexer(code):
                 if i + 1 <= n and code[i] == '.' and '0' <= code[i + 1] <= '9':
                     raise SyntaxError(f": Number has two decimal point at {code[i]}")
             lex_number(start, i, code, tokens)
-                
+
         elif char == '"' or char == "'":
-            quote = char
             i += 1
-            start = i
+            quote = char
+            text = ''
+
             while i < n and code[i] != quote:
-                i += 1
+
+                if code[i] == '\\':
+                    i += 1
+
+                    if i >= n:
+                        raise SyntaxError(": String not closed with quotes")
+
+                    escape = code[i]
+
+                    if escape in escapes:
+                        text += escapes[escape]
+                    else:
+                        raise SyntaxError(f": Unknown escape sequence '\\{escape}'")
+                    i += 1
+                else:
+                    text += code[i]
+                    i += 1
+
             if i >= n:
-                raise SyntaxError(f": String not closed with {quote}")
-            tokens.append(('STRING',(code[start:i])))
+                raise SyntaxError(": String not closed with quotes")
+
+            tokens.append(('STRING', text))
             i += 1
 
         elif is_letter(char):
             start = i
-
             while i < n and is_letter_or_digit(code[i]):
                 i += 1
             word = code[start:i]
