@@ -202,7 +202,7 @@ def parse_factor(tokens, i, n):
 
 def parse_term(tokens, i, n):
     left, i = parse_factor(tokens, i, n)
-    while i < n and tokens[i][0] in ('STAR','SLASH'):
+    while i < n and tokens[i][0] in ('STAR', 'SLASH', 'MODULO'):
         op = tokens[i][1]
         i += 1
         right, i = parse_factor(tokens, i, n)
