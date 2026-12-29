@@ -2,38 +2,37 @@ from lexer import lexer
 
 def parse_for(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError("Error : Expected '(' after for")
+        raise SyntaxError(": Expected '(' after for")
     i += 1
 
     if i >= n:
-        raise SyntaxError("Error : Expected a intializer in the for loop")
+        raise SyntaxError(": Expected a intializer in the for loop")
 
     init, i = parse_statement(tokens, i, n)
 
     if init['type'] not in ('LET', 'ASSIGN'):
-        raise SyntaxError("Error : The for-loop intializer must be 'let i = 0' or 'i = 0'")
+        raise SyntaxError(": The for-loop intializer must be 'let i = 0' or 'i = 0'")
 
     if i >= n or tokens[i][0] != 'SEMICOLON':
-        raise SyntaxError("Error : Expected ';' after the for-loop intializer")
+        raise SyntaxError(": Expected ';' after the for-loop intializer")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
-    if i >= n:
-        raise SyntaxError("Error : Expected ';' after the for-loop condition")
+    if i >= n or tokens[i][0] != 'SEMICOLON':
+        raise SyntaxError(": Expected ';' after the for-loop condition")
     i += 1
 
     if i >= n:
-        raise SyntaxError("Error : Expected an update statement in the for-loop")
-    i += 1
+        raise SyntaxError(": Expected an update statement in the for-loop")
 
     update, i = parse_statement(tokens, i, n)
     if update['type'] != 'ASSIGN':
-        raise SyntaxError("Error : The for-loop update statement must be like 'i = i + 1'")
-    i += 1
+        raise SyntaxError(": The for-loop update statement must be like 'i = i + 1'")
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError("Error : Expected ')' after the for-loop condition ")
+        raise SyntaxError(": Expected ')' after the for-loop condition ")
+    i += 1
 
     block, i = parse_block(tokens, i, n)
 
@@ -41,13 +40,13 @@ def parse_for(tokens, i, n):
 
 def parse_while(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError("Error : Expected '(' after 'while'")
+        raise SyntaxError(": Expected '(' after 'while'")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError("Error : Expected ')' after the condition")
+        raise SyntaxError(": Expected ')' after the condition")
     i += 1
 
     block, i = parse_block(tokens, i, n)
@@ -56,7 +55,7 @@ def parse_while(tokens, i, n):
 
 def parse_block(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_BRACE':
-        raise SyntaxError("Error : Expected '{' to start a block")
+        raise SyntaxError(": Expected '{' to start a block")
     i += 1
 
     statements = []
@@ -65,18 +64,18 @@ def parse_block(tokens, i, n):
         statements.append(statement)
 
     if i >= n:
-        raise SyntaxError("Error : Expected '}' to close the block")
+        raise SyntaxError(": Expected '}' to close the block")
     return statements, i + 1
 
 def parse_if(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError("Error : Expected '(' after 'if'")
+        raise SyntaxError(": Expected '(' after 'if'")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError("Error : Expected ')' after the condition")
+        raise SyntaxError(": Expected ')' after the condition")
     i += 1
 
     then_block, i = parse_block(tokens, i, n)
@@ -99,22 +98,22 @@ def parse_statement(tokens, i, n):
     if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
         i += 1
         if i >= n or tokens[i][0] != 'L_PAREN':
-            raise SyntaxError("Error : Expected a '(' after print")
+            raise SyntaxError(": Expected a '(' after print")
         i += 1
         value, i = parse_or(tokens, i, n)
         if i >= n or tokens[i][0] != 'R_PAREN':
-            raise SyntaxError("Error : Expected ')' after the value")
+            raise SyntaxError(": Expected ')' after the value")
         i += 1
         return {'type': 'PRINT', 'value': value}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
         i += 1
         if i >= n or tokens[i][0] != 'IDENT':
-            raise SyntaxError("Error : Expected a variable name after 'let'")
+            raise SyntaxError(": Expected a variable name after 'let'")
         name = tokens[i][1]
         i += 1
         if i >= n or tokens[i][0] != 'EQUALS':
-            raise SyntaxError(f"Error : Expected '=' after '{name}'")
+            raise SyntaxError(f": Expected '=' after '{name}'")
         i += 1
         value, i = parse_or(tokens, i, n)
         return {'type': 'LET', 'name': name, 'value': value}, i
@@ -126,7 +125,7 @@ def parse_statement(tokens, i, n):
         name = tokens[i][1]
         i += 1
         if i >= n or tokens[i][0] != 'EQUALS':
-            raise SyntaxError(f"Error : Expected '=' after '{name}'")
+            raise SyntaxError(f": Expected '=' after '{name}'")
         i += 1
         value, i = parse_or(tokens, i, n)
         return {'type': 'ASSIGN', 'name': name, 'value': value}, i
@@ -138,7 +137,7 @@ def parse_statement(tokens, i, n):
         return parse_for(tokens, i + 1, n)
 
     else:
-        raise SyntaxError(f"Error : Unexpected Token {tokens[i]}")
+        raise SyntaxError(f": Unexpected Token {tokens[i]}")
 
 def parse_comparisons(tokens, i, n):
     left, i = parse_expression(tokens, i, n)
@@ -186,7 +185,7 @@ def parse_expression(tokens, i, n):
 
 def parse_factor(tokens, i, n):
     if i >= n:
-        raise SyntaxError("Error : Expected a value but the code ended")
+        raise SyntaxError(": Expected a value but the code ended")
 
     token_type, token_value = tokens[i]
 
@@ -199,7 +198,7 @@ def parse_factor(tokens, i, n):
             raise SyntaxError("Error : Expected ')' to close the bracket")
         return node ,i + 1
 
-    raise SyntaxError(f"Error : Unexpected token {tokens[i]}")
+    raise SyntaxError(f": Unexpected token {tokens[i]}")
 
 def parse_term(tokens, i, n):
     left, i = parse_factor(tokens, i, n)

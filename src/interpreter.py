@@ -34,11 +34,13 @@ def run_statement(stmt, variables):
             run_block(stmt['block'], variables)
 
     elif stmt['type'] == 'FOR':
+        run_statement(stmt['init'], variables)
         while True:
             condition = require_bool(get_value(stmt['condition'], variables), 'for')
             if not condition:
                 break
             run_block(stmt['block'], variables)
+            run_statement(stmt['update'], variables)
 
 def type_name(value):
     if isinstance(value, bool):

@@ -82,7 +82,10 @@ print("done")
 # for loop test
 
 let i = 0
-for (i < 11){
+for (i = 0; i < 5; i = i + 1) {
     print(i)
-    i = i + 1
+}
+
+for (let n = 0; n < 5; n = n + 1{
+    print(n)
 }
