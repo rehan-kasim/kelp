@@ -47,7 +47,8 @@ def lexer(code):
         '/=' : 'SLASH_EQUALS',
         '%=' : 'MODULO_EQUALS',
         '++' : 'PLUS_PLUS',
-        '--' : 'MINUS_MINUS'
+        '--' : 'MINUS_MINUS',
+        '**' : 'STAR_STAR'
     }
     
     while i < n:
@@ -127,4 +128,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('i++'))
+    print(lexer('8**1'))
