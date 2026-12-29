@@ -23,6 +23,7 @@ def lexer(code):
         '-': 'MINUS',
         '/': 'SLASH',
         '*': 'STAR',
+        '%': 'MODULO',
         ';': 'SEMICOLON'
     }
 
@@ -110,4 +111,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('for (x > 10) { }'))
+    print(lexer('if (10 % 2) { print("10 is a Even Number")}'))
