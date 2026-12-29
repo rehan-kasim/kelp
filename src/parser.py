@@ -1,5 +1,6 @@
 from lexer import lexer
 
+
 def parse_power(tokens, i, n):
     left,  i = parse_factor(tokens, i, n)
     if i < n and tokens[i][0] == 'POWER':

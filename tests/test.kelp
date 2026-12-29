@@ -125,3 +125,6 @@ for (let d = 2; d < n; d++) {
     if (n % d == 0) { is_prime = false }
 }
 print(is_prime)
+
+# power
+print(1 ** 2)
