@@ -1,5 +1,10 @@
 from lexer import lexer
 
+def make_assign(name, op, right):
+    left = {'kind':'IDENT', 'value':name}
+    value = {'kind': 'BINARY', 'op': op, 'left': left, 'right': right}
+    return{'type': 'ASSIGN', 'name': name, 'value': value}
+
 def parse_for(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
         raise SyntaxError(": Expected '(' after for")
@@ -31,7 +36,7 @@ def parse_for(tokens, i, n):
         raise SyntaxError(": The for-loop update statement must be like 'i = i + 1'")
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError(": Expected ')' after the for-loop condition ")
+        raise SyntaxError(": Expected ')' after the for-loop update ")
     i += 1
 
     block, i = parse_block(tokens, i, n)
@@ -124,11 +129,25 @@ def parse_statement(tokens, i, n):
     elif tokens[i][0] == 'IDENT':
         name = tokens[i][1]
         i += 1
-        if i >= n or tokens[i][0] != 'EQUALS':
+        if i >= n:
+            raise SyntaxError(f": Expected '=' after '{name}'")
+
+        if tokens[i][0] in ('PLUS_EQUALS', 'MINUS_EQUALS', 'STAR_EQUALS', 'SLASH_EQUALS', 'MODULO_EQUALS'):
+            op = tokens[i][1][0]
+            i += 1
+            right, i = parse_or(tokens, i, n)
+            return make_assign(name, op, right), i
+
+        if tokens[i][0] in ('PLUS_PLUS', 'MINUS_MINUS'):
+            op = tokens[i][1][0]
+            i += 1
+            return make_assign(name, op, {'kind': 'NUMBER', 'value': 1}), i
+            
+        if tokens[i][0] != 'EQUALS':
             raise SyntaxError(f": Expected '=' after '{name}'")
         i += 1
         value, i = parse_or(tokens, i, n)
-        return {'type': 'ASSIGN', 'name': name, 'value': value}, i
+        return {'type': 'ASSIGN', 'name': name, 'value':value}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'while':
         return parse_while(tokens, i + 1, n)
@@ -195,7 +214,7 @@ def parse_factor(tokens, i, n):
     if token_type == 'L_PAREN':
         node, i = parse_or(tokens, i + 1, n)
         if i >= n or tokens[i][0] != 'R_PAREN':
-            raise SyntaxError("Error : Expected ')' to close the bracket")
+            raise SyntaxError(": Expected ')' to close the bracket")
         return node ,i + 1
 
     raise SyntaxError(f": Unexpected token {tokens[i]}")
@@ -222,4 +241,4 @@ def parser(tokens):
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('for (i < 3) {print(i)}')))
+    print(parser(lexer('for (let i = 0; i < 3; i++) {print(i)}')))

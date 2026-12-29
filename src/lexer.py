@@ -34,18 +34,20 @@ def lexer(code):
     }
 
     double_symbols = {
-        '==': 'EQUAL_EQUAL',
+        '==': 'EQUAL_EQUAL', 
         '!=': 'NOT_EQUAL',
         '<=': 'LESS_EQUAL',
         '>=': 'GREATER_EQUAL',
     }
 
     compound_symbols = {
-        '+' : 'PLUS_EQUALS',
-        '-' : 'MINUS_EQUALS',
-        '*' : 'STAR_EQUALS',
-        '/' : 'SLASH_EQUALS',
-        '%' : 'PERCENT_EQUALS',
+        '+=' : 'PLUS_EQUALS',
+        '-=' : 'MINUS_EQUALS',
+        '*=' : 'STAR_EQUALS',
+        '/=' : 'SLASH_EQUALS',
+        '%=' : 'MODULO_EQUALS',
+        '++' : 'PLUS_PLUS',
+        '--' : 'MINUS_MINUS'
     }
     
     while i < n:
@@ -54,20 +56,21 @@ def lexer(code):
         if char in ' \n\t\r':
             i += 1
         
-        elif char in '=!<>%*/+-':
+        elif char in '=!<>':
             if i + 1 < n and code[i + 1] == '=':
                 pair = char + '='
                 tokens.append((double_symbols[pair], pair))
-                i += 2
-            elif code[i:i + 2] in compound_symbols:
-                pair = code[i: i + 2]
-                tokens.append((compound_symbols[pair], pair))
                 i += 2
             elif char in single_symbols:
                 tokens.append((single_symbols[char], char))
                 i += 1
             else : 
                 raise SyntaxError(f"Error : '!' must be followed by '=' at position{i}")
+
+        elif code[i:i + 2] in compound_symbols:
+            pair = code[i: i + 2]
+            tokens.append((compound_symbols[pair], pair))
+            i += 2
 
         elif char in symbols:
             tokens.append((symbols[char], char))
@@ -123,4 +126,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('if (10 % 2) { print("10 is a Even Number")}'))
+    print(lexer('i++'))
