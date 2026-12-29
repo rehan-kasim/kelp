@@ -32,11 +32,12 @@ def parse_for(tokens, i, n):
         raise SyntaxError("Error : The for-loop update statement must be like 'i = i + 1'")
     i += 1
 
-    if 
+    if i >= n or tokens[i][0] != 'R_PAREN':
+        raise SyntaxError("Error : Expected ')' after the for-loop condition ")
 
     block, i = parse_block(tokens, i, n)
 
-    return {'type':'FOR', 'condition':condition, 'block':block}, i
+    return {'type':'FOR', 'init':init, 'condition':condition, 'update':update, 'block':block}, i
 
 def parse_while(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
