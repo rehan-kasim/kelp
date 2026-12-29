@@ -1,5 +1,11 @@
 from lexer import lexer
 
+def parse_unary(tokens, i, n):
+    if i < n and tokens[i][0] == 'MINUS':
+        i += 1
+        operand ,i = parse_unary(tokens, i, n)
+        return {'kind':'UNARY', 'op':'-', 'operand':operand}, i
+    return parse_factor(tokens, i, n)
 
 def parse_power(tokens, i, n):
     left,  i = parse_factor(tokens, i, n)
@@ -236,11 +242,11 @@ def parse_factor(tokens, i, n):
     raise SyntaxError(f": Unexpected token {tokens[i]}")
 
 def parse_term(tokens, i, n):
-    left, i = parse_power(tokens, i, n)
+    left, i = parse_unary(tokens, i, n)
     while i < n and tokens[i][0] in ('STAR', 'SLASH', 'MODULO'):
         op = tokens[i][1]
         i += 1
-        right, i = parse_power(tokens, i, n)
+        right, i = parse_unary(tokens, i, n)
         left = {'kind': 'BINARY' ,'op' : op ,'left' : left ,'right' : right}
     return left, i
 
