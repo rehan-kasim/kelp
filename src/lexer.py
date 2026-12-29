@@ -6,6 +6,11 @@ def is_letter(char):
 def is_letter_or_digit(char):
     return is_letter(char) or ('0' <= char <= '9')
 
+def lex_number(start, i, code, tokens):
+    if '.' in code[start:i]:
+        tokens.append(('FLOAT', float(code[start:i])))
+    tokens.append(('INT', int(code[start:i])))
+
 def lexer(code):
 
     tokens = []
@@ -66,7 +71,7 @@ def lexer(code):
                 tokens.append((single_symbols[char], char))
                 i += 1
             else : 
-                raise SyntaxError(f"Error : '!' must be followed by '=' at position{i}")
+                raise SyntaxError(f": '!' must be followed by '=' at position{i}")
 
         elif code[i:i + 2] in compound_symbols:
             pair = code[i: i + 2]
@@ -83,8 +88,18 @@ def lexer(code):
 
             while i < n and '0' <= code[i] <= '9':
                 i += 1
-            tokens.append(('NUMBER',int(code[start:i])))
+            lex_number(start, i, code, tokens)
 
+            if i + 1 < n and code[i] == '.' and '0' <= code[i + 1] <= '9':
+                i += 1
+
+                while i < n and '0' <= code[i] <= '9':
+                    i += 1
+
+                if i + 1 <= n and code[i] == '.' and '0' <= code[i + 1] <= '9':
+                    raise SyntaxError(f": Number has two decimal point at {code[i]}")
+            lex_number(start, i, code, tokens)
+                
         elif char == '"' or char == "'":
             quote = char
             i += 1
@@ -92,7 +107,7 @@ def lexer(code):
             while i < n and code[i] != quote:
                 i += 1
             if i >= n:
-                raise SyntaxError(f"Error : String not closed with {quote}")
+                raise SyntaxError(f": String not closed with {quote}")
             tokens.append(('STRING',(code[start:i])))
             i += 1
 

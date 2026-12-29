@@ -8,8 +8,7 @@
 - [ ] Negative number literals and unary minus
 
 ## Operators
-- [ ] Chained comparisons
-- [ ] Mixing text and numbers with +
+- [ ] Chained comparisons (no plans for adding this)
 
 ## Functions
 - [ ] Functions
