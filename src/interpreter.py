@@ -119,9 +119,9 @@ def apply_operater(op, left, right):
         raise KelpRuntimeError(f"Cannot use Booleans with '{op}'")
 
     if isinstance(left, str) or isinstance(right, str):
-        if op == '+' and isinstance(left, str) and isinstance(right, str):
-            return left + right
-        raise KelpRuntimeError(f"Cannot use '{op}' with numbers and string")
+        if op == '+':
+            return str(left) + str(right)
+        raise KelpRuntimeError(f"Cannot use '{op}' with string")
 
     if op == '+':
         return left + right   

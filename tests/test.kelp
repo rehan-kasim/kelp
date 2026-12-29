@@ -135,3 +135,10 @@ for (let i = 0; i < 10; i++) {
     if (i == 6) { break }
     print(i)
 }
+
+# null value check
+let x = null
+print(x)               # null
+print(x == null)       # true
+x = 5
+print(x == null)       # false
