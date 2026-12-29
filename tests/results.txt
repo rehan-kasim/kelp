@@ -64,3 +64,15 @@ true
 2
 -4
 0.5
+Hello
+World
+Tab:	here
+She said "hi"
+Back\slash
+a\nb
+
+# not a comment
+ second
+len
+gth
+a\
