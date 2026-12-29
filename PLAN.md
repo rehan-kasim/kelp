@@ -12,7 +12,7 @@
 - [ ] Negative number literals and unary minus
 
 ## Operators
-- [ ] Power operator
+- ✅ Power operator
 - [ ] Chained comparisons
 - [ ] Mixing text and numbers with +
 
