@@ -1,5 +1,14 @@
 from lexer import lexer
 
+def parse_power(tokens, i, n):
+    left,  i = parse_factor(tokens, i, n)
+    if i < n and tokens[i][0] == 'POWER':
+        op = tokens[i][1]
+        i += 1
+        right , i = parse_power(tokens, i, n)
+        left = {'kind': 'BINARY', 'op': op, 'left':left, 'right':right}
+    return left, i
+
 def make_assign(name, op, right):
     left = {'kind':'IDENT', 'value':name}
     value = {'kind': 'BINARY', 'op': op, 'left': left, 'right': right}
@@ -220,11 +229,11 @@ def parse_factor(tokens, i, n):
     raise SyntaxError(f": Unexpected token {tokens[i]}")
 
 def parse_term(tokens, i, n):
-    left, i = parse_factor(tokens, i, n)
+    left, i = parse_power(tokens, i, n)
     while i < n and tokens[i][0] in ('STAR', 'SLASH', 'MODULO'):
         op = tokens[i][1]
         i += 1
-        right, i = parse_factor(tokens, i, n)
+        right, i = parse_power(tokens, i, n)
         left = {'kind': 'BINARY' ,'op' : op ,'left' : left ,'right' : right}
     return left, i
 
