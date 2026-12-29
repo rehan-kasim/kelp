@@ -84,13 +84,14 @@ def lexer(code):
                 i += 1
             tokens.append(('NUMBER',int(code[start:i])))
 
-        elif char == '"':
+        elif char == '"' or char == "'":
+            quote = char
             i += 1
             start = i
-            while i < n and code[i] != '"':
+            while i < n and code[i] != quote:
                 i += 1
             if i >= n:
-                raise SyntaxError("Error : String not closed with quotes")
+                raise SyntaxError(f"Error : String not closed with {quote}")
             tokens.append(('STRING',(code[start:i])))
             i += 1
 
