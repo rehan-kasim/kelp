@@ -1,12 +1,8 @@
-## Control flow
-- [ ] switch / match(no plans for this as well)
-- [ ] for x in frond loop(no need for this as well)
+# Kelp Plans
+Everything In this File Will be added to the language
 
 ## Data types
 - [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)
-
-## Operators
-- [ ] Chained comparisons (no plans for adding this)
 
 ## Functions
 - [ ] Functions
@@ -31,5 +27,3 @@
 ## Tooling and errors
 - [ ] Line and column numbers in errors
 - [ ] try / catch error handling
-- [ ] Multi-line comments
-- [ ] REPL (interactive mode)
