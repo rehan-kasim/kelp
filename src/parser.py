@@ -5,7 +5,7 @@ def parse_conversion(tokens, i, n):
     target = tokens[i][1]
     i += 1
 
-    if i >= n and tokens[i][0] != 'L_PAREN':
+    if i >= n or tokens[i][0] != 'L_PAREN':
         raise SyntaxError(f": Expected '(' after '{target}'")
     i += 1
 
@@ -13,6 +13,7 @@ def parse_conversion(tokens, i, n):
 
     if i >= n or tokens[i][0] != 'R_PAREN':
         raise SyntaxError(f": Expected ')' after {target}")
+    i += 1
         
     return {'kind': 'CONVERT', 'target': target, 'operand': operand}, i
     

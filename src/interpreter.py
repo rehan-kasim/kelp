@@ -2,6 +2,38 @@ from errors import BreakSignal, ContinueSignal, KelpRuntimeError
 
 # kelpreter
 
+def to_text(value):
+    return str(format_value(value))
+
+def convert(target, value):
+    if target == 'str':
+        return to_text(value)
+
+    if target == 'bool':
+        if isinstance(value, bool):
+            return value
+        if value == 'true':
+            return True
+        if value == 'false':
+            return False
+
+    if isinstance(value, bool):
+        raise KelpRuntimeError(f"Cannot convert {type_name(value)} to boolean")
+
+    if isinstance(value, str):
+        try:
+            number = float(value)
+        except ValueError:
+            raise KelpRuntimeError(f"Cannot convert '{value}' to '{target}'")
+
+    else:
+        number = value
+
+    if target == 'float':
+        return float(number)
+
+    return int(number)
+
 def run_block(statements, variable):
     for stmt in statements:
         run_statement(stmt, variable)
@@ -210,6 +242,10 @@ def get_value(value, variables):
         left = get_value(value['left'], variables)
         right = get_value(value['right'], variables)
         return apply_operater(value['op'], left, right)
+
+    if kind == 'CONVERT':
+        operand = get_value(value['operand'], variables)
+        return convert(value['target'], operand)
 
     return value['value']
     

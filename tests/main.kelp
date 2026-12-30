@@ -1,0 +1,8 @@
+let age = 19
+print("age: " + str(age))
+print(int("42") + 1)
+print(float("3.5") * 2)
+print(str(true))
+print(int(3.9))
+print(bool("true"))
+print(int("3.5"))
