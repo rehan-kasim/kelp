@@ -38,8 +38,9 @@ def convert(target, value):
     return int(number)
 
 def run_block(statements, variables):
+    block_scope = Scope(parent=variables)
     for stmt in statements:
-        run_statement(stmt, variables)
+        run_statement(stmt, block_scope)
 
 def run_statement(stmt, variables):
     try:
@@ -54,12 +55,10 @@ def run_statement(stmt, variables):
 
 def execute_statement(stmt, variables):
     if stmt['type'] ==  'LET':
-        variables[stmt['name']] = get_value(stmt['value'], variables)
+        variables.define(stmt['name'], get_value(stmt['value'], variables))
 
     elif stmt['type'] == 'ASSIGN': 
-        if stmt['name'] not in variables:
-            raise KelpRuntimeError(f"Cannot assign to undeclared variable '{stmt['name']}'")
-        variables[stmt['name']] = get_value(stmt['value'], variables)
+        variables.assign(stmt['name'], get_value(stmt['value'], variables))
 
     elif stmt['type'] == 'PRINT':
         result = get_value(stmt['value'], variables)
@@ -92,18 +91,19 @@ def execute_statement(stmt, variables):
             
 
     elif stmt['type'] == 'FOR':
-        run_statement(stmt['init'], variables)
+        loop_scope = Scope(parent=variables)
+        run_statement(stmt['init'], loop_scope)
         while True:
-            condition = require_bool(get_value(stmt['condition'], variables), 'for')
+            condition = require_bool(get_value(stmt['condition'], loop_scope), 'for')
             if not condition:
                 break
             try:
-                run_block(stmt['block'], variables)
+                run_block(stmt['block'], loop_scope)
             except BreakSignal:
                 break
             except ContinueSignal:
                 pass
-            run_statement(stmt['update'], variables)
+            run_statement(stmt['update'], loop_scope)
             
 def type_name(value):
     if value == None:
@@ -214,11 +214,7 @@ def get_value(value, variables):
     kind = value['kind']
 
     if kind == 'IDENT':
-        name = value['value']
-        if name not in variables:
-            raise KelpRuntimeError(f"Undefined variable '{name}'")
-
-        return variables[name]
+        return variables.lookup(value['value'])
 
     if kind == 'LOGICAL':
         op = value['op']
@@ -264,9 +260,39 @@ def get_value(value, variables):
     return value['value']
     
 def interpreter(statements):
-    variables = {}
+    global_scope = Scope()
     try:
-        run_block(statements, variables)
+        for stmt in statements:
+            run_statement(stmt, global_scope)
     except (BreakSignal, ContinueSignal):
         raise KelpRuntimeError("'break' and 'continue' can only be used inside loops")
+
+# Classes
+
+class Scope:
+    def __init__(self, parent = None):
+        self.values = {}
+        self.parent = parent
+
+    def lookup(self, name):
+        scope = self
+        while scope is not None:
+            if name in scope.values:
+                return scope.values[name]
+            scope = scope.parent
+        raise KelpRuntimeError(f"Undefined variable '{name}'")
+                
+
+    def define(self, name, value):
+        self.values[name] = value
+
+    def assign(self, name, value):
+        scope = self
+        while scope is not None:
+            if name in scope.values:
+                scope.values[name] = value
+                return
+            scope = scope.parent
+        raise KelpRuntimeError(f"Cannot assign to undeclared variable variable '{name}'")
+        
             
