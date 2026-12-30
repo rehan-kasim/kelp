@@ -162,11 +162,17 @@ def lexer(code):
                 tokens.append(('IDENT',word))
 
         elif char == '#':
+            if  i + 1 < n and code[i + 1] == '*':
+                i += 2
+                while i + 1  < n and code[i:i + 2] != '*#':
+                    i += 1
+                if i + 1  >= n:
+                    raise SyntaxError(": Multi line comments must end with *#")
             while i < n and code[i] != '\n':
                 i += 1
 
         else:
-            raise SyntaxError(f"Error : Unexpected character {char!r} at position {i}")
+            raise SyntaxError(f": Unexpected character {char!r} at position {i}")
 
     return tokens
 
