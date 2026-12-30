@@ -196,3 +196,43 @@ print(int("3.5"))
 #* one
 two *#
 print(1)
+
+#inner block can see and change outer variables
+let x = 1
+if (true) {
+    let y = 5
+    x = x + 1
+    print(y)
+}
+print(x)
+
+#new 'x' inside the block doesn't touch the outer one
+let s = 1
+if (true) {
+    let s = 2
+    print(s)
+}
+print(s)
+
+#a loop variable is gone after the loop
+let total = 0
+for (let i = 1; i <= 3; i++) {
+    total += i
+}
+print(total)
+
+#nested blocks change the outer variable
+let a = 1
+if (true) {
+    if (true) {
+        a = a + 1
+    }
+}
+print(a)
+
+#variables made inside a while body are gone after it
+let n = 0
+while (n < 2) {
+    let t = n * 2
+    n = n + 1
+}
