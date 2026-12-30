@@ -1,5 +1,11 @@
 #Kelpxer (Cool Name)
 
+def position_of(code, index):
+    line = code.count('\n', 0, index) + 1
+    last_newline = code.rfind('\n', 0, index)
+    column = index - last_newline
+    return line, column
+
 def is_letter(char):
     return ('a' <= char <= 'z') or ('A' <= char <= 'Z') or char == '_'
 
@@ -12,9 +18,13 @@ def lex_number(start, i, code, tokens):
     else:
         tokens.append(('INT', int(code[start:i])))
 
+token_positions = []
 def lexer(code):
 
+    global token_positions
     tokens = []
+    token_positions = []
+    code_length = len(code)
     i = 0
     n = len(code)
     keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue'}
@@ -66,6 +76,8 @@ def lexer(code):
     }
 
     while i < n:
+        start_index = i
+        tokens_before = len(tokens)
 
         char = code[i]
         if char in ' \n\t\r':
@@ -173,6 +185,9 @@ def lexer(code):
 
         else:
             raise SyntaxError(f": Unexpected character {char!r} at position {i}")
+
+        while len(token_positions) < len(tokens):
+            token_positions.append(position_of(code, start_index))
 
     return tokens
 
