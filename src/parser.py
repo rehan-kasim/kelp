@@ -1,6 +1,21 @@
 from lexer import lexer
 
 
+def parse_conversion(tokens, i, n):
+    target = tokens[i][1]
+    i += 1
+
+    if i >= n and tokens[i][0] != 'L_PAREN':
+        raise SyntaxError(f": Expected '(' after '{target}'")
+    i += 1
+
+    operand, i = parse_or(tokens, i, n)
+
+    if i >= n or tokens[i][0] != 'R_PAREN':
+        raise SyntaxError(f": Expected ')' after {target}")
+        
+    return {'kind': 'CONVERT', 'target': target, 'operand': operand}, i
+    
 def parse_unary(tokens, i, n):
     if i < n and tokens[i][0] == 'MINUS':
         i += 1
@@ -239,6 +254,9 @@ def parse_factor(tokens, i, n):
         if i >= n or tokens[i][0] != 'R_PAREN':
             raise SyntaxError(": Expected ')' to close the bracket")
         return node ,i + 1
+
+    if token_type == 'IDENT':
+        return parse_conversion(tokens, i, n)
 
     raise SyntaxError(f": Unexpected token {tokens[i]}")
 
