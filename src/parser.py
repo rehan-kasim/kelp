@@ -41,7 +41,7 @@ def parse_power(tokens, i, n):
     if i < n and tokens[i][0] == 'POWER':
         op = tokens[i][1]
         i += 1
-        right , i = parse_power(tokens, i, n)
+        right , i = parse_unary(tokens, i, n)
         left = {'kind': 'BINARY', 'op': op, 'left':left, 'right':right}
     return left, i
 
