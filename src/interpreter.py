@@ -1,6 +1,9 @@
-from errors import BreakSignal, ContinueSignal, KelpRuntimeError
+from errors import BreakSignal, ContinueSignal, KelpRuntimeError, ReturnSignal
 
 # kelpreter
+
+def call_function(call, variables):
+    pass
 
 def to_text(value):
     return str(format_value(value))
@@ -104,6 +107,15 @@ def execute_statement(stmt, variables):
             except ContinueSignal:
                 pass
             run_statement(stmt['update'], loop_scope)
+
+    elif stmt['type'] == 'FUNCTION':
+        variables.define(stmt['name'], stmt)
+
+    elif stmt['type'] == 'RETURN':
+        value = None
+        if stmt['value'] is not None:
+            value = get_value(stmt['value'], variables)
+        raise ReturnSignal(value)
             
 def type_name(value):
     if value == None:
