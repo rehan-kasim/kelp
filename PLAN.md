@@ -1,6 +1,6 @@
 ## Control flow
-- [ ] switch / match
-- [ ] for x in frond loop
+- [ ] switch / match(no plans for this as well)
+- [ ] for x in frond loop(no need for this as well)
 
 ## Data types
 - [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)
@@ -15,17 +15,16 @@
 - [ ] Constants
 
 ## Variables and scope
-- [ ] Block scope
-- [ ] Type conversion
-- [ ] Type annotations
+- [ ] Block scope(could be added)
+- [ ] Type annotations(no plans)
 
 ## Strings
-- [ ] String length, indexing and slicing
-- [ ] string functions
-- [ ] String interpolation
+- [ ] String length, indexing and slicing(will be added)
+- [ ] string functions(after function is done)
+- [ ] String interpolation(could be added)
 
 ## Input and output
-- [ ] input() to read from the user
+- [ ] input() to read from the user()
 - [ ] print with several values at once
 - [ ] File reading and writing
 
