@@ -7,7 +7,7 @@ Everything In this File Will be added to the language
 ## Functions
 - [ ] Functions
 - [ ] Modules
-- [ ] Classes(No plans for adding Classes, Using Lua's structure instead of Classes)
+- [x] No classes, and no Lua-style objects. Frond is the only collection type.
 - [ ] Constants
 
 ## Strings
