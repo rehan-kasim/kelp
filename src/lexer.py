@@ -25,7 +25,7 @@ def lexer(code):
     tokens = []
     i = 0
     n = len(code)
-    keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue'}
+    keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue' ,'function' ,'return'}
     symbols = {
         '(': 'L_PAREN',
         ')': 'R_PAREN',
@@ -38,7 +38,8 @@ def lexer(code):
         '/': 'SLASH',
         '*': 'STAR',
         '%': 'MODULO',
-        ';': 'SEMICOLON'
+        ';': 'SEMICOLON',
+        ',': 'COMMA'
     }
 
     single_symbols = {
