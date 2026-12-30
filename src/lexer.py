@@ -21,10 +21,8 @@ def lex_number(start, i, code, tokens):
 token_positions = []
 def lexer(code):
 
-    global token_positions
+    token_positions.clear()
     tokens = []
-    token_positions = []
-    code_length = len(code)
     i = 0
     n = len(code)
     keywords = {'print', 'let', 'if', 'else' ,'while' ,'for' ,'break' ,'continue'}
@@ -77,7 +75,6 @@ def lexer(code):
 
     while i < n:
         start_index = i
-        tokens_before = len(tokens)
 
         char = code[i]
         if char in ' \n\t\r':
@@ -180,6 +177,7 @@ def lexer(code):
                     i += 1
                 if i + 1  >= n:
                     raise SyntaxError(": Multi line comments must end with *#")
+                i += 2
             while i < n and code[i] != '\n':
                 i += 1
 
