@@ -6,6 +6,9 @@ def to_text(value):
     return str(format_value(value))
 
 def convert(target, value):
+    if target is None:
+        raise KelpRuntimeError(f"Cannot convert null to {target}")
+    
     if target == 'str':
         return to_text(value)
 
@@ -34,11 +37,22 @@ def convert(target, value):
 
     return int(number)
 
-def run_block(statements, variable):
+def run_block(statements, variables):
     for stmt in statements:
-        run_statement(stmt, variable)
+        run_statement(stmt, variables)
 
 def run_statement(stmt, variables):
+    try:
+        execute_statement(stmt, variables)
+    except KelpRuntimeError as error:
+        if getattr(error, 'located', False) or 'pos' not in stmt:
+            raise
+        line, column = stmt['pos']
+        located = KelpRuntimeError(f"at line {line}, column {column}: {error}")
+        located.located = True
+        raise located from None
+
+def execute_statement(stmt, variables):
     if stmt['type'] ==  'LET':
         variables[stmt['name']] = get_value(stmt['value'], variables)
 
@@ -74,7 +88,7 @@ def run_statement(stmt, variables):
             except BreakSignal:
                 break
             except ContinueSignal:
-                break
+                pass
             
 
     elif stmt['type'] == 'FOR':
@@ -88,7 +102,7 @@ def run_statement(stmt, variables):
             except BreakSignal:
                 break
             except ContinueSignal:
-                continue
+                pass
             run_statement(stmt['update'], variables)
             
 def type_name(value):

@@ -1,5 +1,5 @@
 class KelpRuntimeError(Exception):
-    pass
+    located = False
 
 class BreakSignal(Exception):
     pass
