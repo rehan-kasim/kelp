@@ -10,9 +10,6 @@ Everything In this File Will be added to the language
 - [ ] Classes(No plans for adding Classes, Using Lua's structure instead of Classes)
 - [ ] Constants
 
-## Variables and scope
-- [ ] Block scope(could be added)
-
 ## Strings
 - [ ] String length, indexing and slicing(will be added)
 - [ ] string functions(after function is done)
