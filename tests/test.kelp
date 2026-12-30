@@ -180,3 +180,19 @@ print("")
 print("# not a comment \nsecond")
 print("len" + "\n" + "gth")
 print("a\\")
+
+# idk for what but this is a test
+let age = 19
+print("age: " + str(age))
+print(int("42") + 1)
+print(float("3.5") * 2)
+print(str(true))
+print(int(3.9))
+print(bool("true"))
+print(int("3.5"))
+
+# multilne comments test
+
+#* one
+two *#
+print(1)
