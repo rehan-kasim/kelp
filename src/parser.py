@@ -1,6 +1,38 @@
 from lexer import lexer, token_positions
 
 
+def parse_function(tokens, i, n):
+    if i >= n or tokens[i][0] != 'IDENT':
+        raise error_at(tokens, i, ": Expected a identifier after 'function'")
+    name = tokens[i][0]
+    i += 1
+
+    if i >= n or tokens[i][0] != 'L_PAREN':
+        raise error_at(tokens, i, f": Expected '(' after the '{name}'")
+    i += 1
+
+    params = []
+
+    while i >= n or tokens[i][0] != 'R_PAREN':
+        if tokens[i][0] != 'IDENT':
+            raise error_at(tokens, i, ": Expected parameters for the function")
+        params.append(('PARAM',tokens[i][1]))
+        i += 1
+
+        if i < n and tokens[i][0] == 'COMMA':
+            i += 1
+            if i < n and tokens[i][0] == 'R_PAREN':
+                raise error_at(tokens, i, ": Trailing comma is not accepted")
+        elif i < n and tokens[i][0] != 'R_PAREN':
+            raise error_at(tokens, i, ": Expected ',' or ')' after the parameter")
+
+    if i >= n:
+        raise error_at(tokens, i, ": Expected '(' after the parameters")
+    i += 1
+    
+    body, i = parse_block(tokens, i, n)
+    return {'type': 'FUNCTION', 'name': name, 'params': params, 'body': body}, i
+
 def error_at(tokens, i, message):
     if not tokens:
         return error_at(tokens, i, f": {message}")
@@ -26,9 +58,9 @@ def parse_conversion(tokens, i, n):
     if i >= n or tokens[i][0] != 'R_PAREN':
         raise error_at(tokens, i, f": Expected ')' after {target}")
     i += 1
-        
+
     return {'kind': 'CONVERT', 'target': target, 'operand': operand}, i
-    
+
 def parse_unary(tokens, i, n):
     if i < n and tokens[i][0] == 'MINUS':
         i += 1
@@ -207,12 +239,24 @@ def parse_statement(tokens, i, n):
         stmt['pos'] = token_positions[start]
         return stmt, i
 
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'function':
+        stmt, i = parse_function(tokens, i + 1, n)
+        stmt['pos'] = token_positions[start]
+        return stmt, i
+
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'break':
         return {'type':'BREAK', 'pos': token_positions[start]}, i + 1
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'continue':
         return {'type':'CONTINUE', 'pos': token_positions[start]}, i + 1
 
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'return':
+        i += 1
+        if i >= n or tokens[i][0] == 'R_BRACE':
+            return {'type': 'RETURN', 'value': None, 'pos': token_positions[start]}, i
+        value, i = parse_or(tokens, i, n)
+        return {'type': 'RETURN', 'value': value, 'pos': token_positions[start]}, i
+        
     else:
         raise error_at(tokens, i, f": Unexpected Token {tokens[i]}")
 
@@ -266,7 +310,7 @@ def parse_factor(tokens, i, n):
 
     token_type, token_value = tokens[i]
 
-    
+
     if token_type == 'IDENT' and token_value in CONVERSIONS:
         return parse_conversion(tokens, i, n)
 
