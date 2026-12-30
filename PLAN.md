@@ -12,7 +12,6 @@ Everything In this File Will be added to the language
 
 ## Variables and scope
 - [ ] Block scope(could be added)
-- [ ] Type annotations(no plans)
 
 ## Strings
 - [ ] String length, indexing and slicing(will be added)
@@ -25,5 +24,4 @@ Everything In this File Will be added to the language
 - [ ] File reading and writing
 
 ## Tooling and errors
-- [ ] Line and column numbers in errors
 - [ ] try / catch error handling
