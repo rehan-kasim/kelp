@@ -1,5 +1,6 @@
 from lexer import lexer
 
+CONVERSIONS = ('int', 'str', 'float', 'bool')
 
 def parse_conversion(tokens, i, n):
     target = tokens[i][1]
@@ -247,6 +248,10 @@ def parse_factor(tokens, i, n):
 
     token_type, token_value = tokens[i]
 
+    
+    if token_type == 'IDENT' and token_value in CONVERSIONS:
+        return parse_conversion(tokens, i, n)
+
     if token_type in ('INT', 'FLOAT', 'STRING', 'IDENT', 'BOOLEAN', 'NULL'):
         return {'kind': token_type,'value' : token_value} ,i + 1
 
@@ -255,9 +260,6 @@ def parse_factor(tokens, i, n):
         if i >= n or tokens[i][0] != 'R_PAREN':
             raise SyntaxError(": Expected ')' to close the bracket")
         return node ,i + 1
-
-    if token_type == 'IDENT':
-        return parse_conversion(tokens, i, n)
 
     raise SyntaxError(f": Unexpected token {tokens[i]}")
 
