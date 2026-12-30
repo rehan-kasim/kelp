@@ -1,4 +1,15 @@
-from lexer import lexer
+from lexer import lexer, token_positions
+
+
+def error_at(tokens, i, message):
+    if not tokens:
+        return error_at(tokens, i, f": {message}")
+
+    if i >= len(tokens):
+        i = len(tokens) - 1
+        message = message + " (end of code)"
+    line, column = token_positions[i]
+    return SyntaxError(f": at line {line}, column {column} : {message}")
 
 CONVERSIONS = ('int', 'str', 'float', 'bool')
 
@@ -7,13 +18,13 @@ def parse_conversion(tokens, i, n):
     i += 1
 
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError(f": Expected '(' after '{target}'")
+        raise error_at(tokens, i, f": Expected '(' after '{target}'")
     i += 1
 
     operand, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError(f": Expected ')' after {target}")
+        raise error_at(tokens, i, f": Expected ')' after {target}")
     i += 1
         
     return {'kind': 'CONVERT', 'target': target, 'operand': operand}, i
@@ -23,7 +34,7 @@ def parse_unary(tokens, i, n):
         i += 1
         operand ,i = parse_unary(tokens, i, n)
         return {'kind':'UNARY', 'op':'-', 'operand':operand}, i
-    return parse_factor(tokens, i, n)
+    return parse_power(tokens, i, n)
 
 def parse_power(tokens, i, n):
     left,  i = parse_factor(tokens, i, n)
@@ -34,43 +45,43 @@ def parse_power(tokens, i, n):
         left = {'kind': 'BINARY', 'op': op, 'left':left, 'right':right}
     return left, i
 
-def make_assign(name, op, right):
+def make_assign(name, op, right, pos):
     left = {'kind':'IDENT', 'value':name}
     value = {'kind': 'BINARY', 'op': op, 'left': left, 'right': right}
-    return{'type': 'ASSIGN', 'name': name, 'value': value}
+    return{'type': 'ASSIGN', 'name': name, 'value': value, 'pos': pos}
 
 def parse_for(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError(": Expected '(' after for")
+        raise error_at(tokens, i, ": Expected '(' after for")
     i += 1
 
     if i >= n:
-        raise SyntaxError(": Expected a intializer in the for loop")
+        raise error_at(tokens, i, ": Expected a intializer in the for loop")
 
     init, i = parse_statement(tokens, i, n)
 
     if init['type'] not in ('LET', 'ASSIGN'):
-        raise SyntaxError(": The for-loop intializer must be 'let i = 0' or 'i = 0'")
+        raise error_at(tokens, i, ": The for-loop intializer must be 'let i = 0' or 'i = 0'")
 
     if i >= n or tokens[i][0] != 'SEMICOLON':
-        raise SyntaxError(": Expected ';' after the for-loop intializer")
+        raise error_at(tokens, i, ": Expected ';' after the for-loop intializer")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'SEMICOLON':
-        raise SyntaxError(": Expected ';' after the for-loop condition")
+        raise error_at(tokens, i, ": Expected ';' after the for-loop condition")
     i += 1
 
     if i >= n:
-        raise SyntaxError(": Expected an update statement in the for-loop")
+        raise error_at(tokens, i, ": Expected an update statement in the for-loop")
 
     update, i = parse_statement(tokens, i, n)
     if update['type'] != 'ASSIGN':
-        raise SyntaxError(": The for-loop update statement must be like 'i = i + 1'")
+        raise error_at(tokens, i, ": The for-loop update statement must be like 'i = i + 1'")
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError(": Expected ')' after the for-loop update ")
+        raise error_at(tokens, i, ": Expected ')' after the for-loop update ")
     i += 1
 
     block, i = parse_block(tokens, i, n)
@@ -79,13 +90,13 @@ def parse_for(tokens, i, n):
 
 def parse_while(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError(": Expected '(' after 'while'")
+        raise error_at(tokens, i, ": Expected '(' after 'while'")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError(": Expected ')' after the condition")
+        raise error_at(tokens, i, ": Expected ')' after the condition")
     i += 1
 
     block, i = parse_block(tokens, i, n)
@@ -94,7 +105,7 @@ def parse_while(tokens, i, n):
 
 def parse_block(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_BRACE':
-        raise SyntaxError(": Expected '{' to start a block")
+        raise error_at(tokens, i, ": Expected '{' to start a block")
     i += 1
 
     statements = []
@@ -103,18 +114,18 @@ def parse_block(tokens, i, n):
         statements.append(statement)
 
     if i >= n:
-        raise SyntaxError(": Expected '}' to close the block")
+        raise error_at(tokens, i, ": Expected '}' to close the block")
     return statements, i + 1
 
 def parse_if(tokens, i, n):
     if i >= n or tokens[i][0] != 'L_PAREN':
-        raise SyntaxError(": Expected '(' after 'if'")
+        raise error_at(tokens, i, ": Expected '(' after 'if'")
     i += 1
 
     condition, i = parse_or(tokens, i, n)
 
     if i >= n or tokens[i][0] != 'R_PAREN':
-        raise SyntaxError(": Expected ')' after the condition")
+        raise error_at(tokens, i, ": Expected ')' after the condition")
     i += 1
 
     then_block, i = parse_block(tokens, i, n)
@@ -133,70 +144,77 @@ def parse_if(tokens, i, n):
     return {'type':'IF','condition': condition, 'then':then_block, 'else':else_block}, i
 
 def parse_statement(tokens, i, n):
+    start = i
 
     if tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'print':
         i += 1
         if i >= n or tokens[i][0] != 'L_PAREN':
-            raise SyntaxError(": Expected a '(' after print")
+            raise error_at(tokens, i, ": Expected a '(' after print")
         i += 1
         value, i = parse_or(tokens, i, n)
         if i >= n or tokens[i][0] != 'R_PAREN':
-            raise SyntaxError(": Expected ')' after the value")
+            raise error_at(tokens, i, ": Expected ')' after the value")
         i += 1
-        return {'type': 'PRINT', 'value': value}, i
+        return {'type': 'PRINT', 'value': value, 'pos': token_positions[start]}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
         i += 1
         if i >= n or tokens[i][0] != 'IDENT':
-            raise SyntaxError(": Expected a variable name after 'let'")
+            raise error_at(tokens, i, ": Expected a variable name after 'let'")
         name = tokens[i][1]
         i += 1
         if i >= n or tokens[i][0] != 'EQUALS':
-            raise SyntaxError(f": Expected '=' after '{name}'")
+            raise error_at(tokens, i, f": Expected '=' after '{name}'")
         i += 1
         value, i = parse_or(tokens, i, n)
-        return {'type': 'LET', 'name': name, 'value': value}, i
+        return {'type': 'LET', 'name': name, 'value': value, 'pos': token_positions[start]}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'if':
-        return parse_if(tokens, i + 1, n)
+        stmt, i = parse_if(tokens, i + 1, n)
+        stmt['pos'] = token_positions[start]
+        return stmt, i
 
     elif tokens[i][0] == 'IDENT':
         name = tokens[i][1]
         i += 1
         if i >= n:
-            raise SyntaxError(f": Expected '=' after '{name}'")
+            raise error_at(tokens, i, f": Expected '=' after '{name}'")
 
         if tokens[i][0] in ('PLUS_EQUALS', 'MINUS_EQUALS', 'STAR_EQUALS', 'SLASH_EQUALS', 'MODULO_EQUALS'):
             op = tokens[i][1][0]
             i += 1
             right, i = parse_or(tokens, i, n)
-            return make_assign(name, op, right), i
+            return make_assign(name, op, right, token_positions[start]), i
 
         if tokens[i][0] in ('PLUS_PLUS', 'MINUS_MINUS'):
             op = tokens[i][1][0]
             i += 1
-            return make_assign(name, op, {'kind': 'INT', 'value': 1}), i
+            return make_assign(name, op, {'kind': 'INT', 'value': 1}, token_positions[start]), i
 
         if tokens[i][0] != 'EQUALS':
-            raise SyntaxError(f": Expected '=' after '{name}'")
+            raise error_at(tokens, i, f": Expected '=' after '{name}'")
         i += 1
         value, i = parse_or(tokens, i, n)
-        return {'type': 'ASSIGN', 'name': name, 'value':value}, i
+        return {'type': 'ASSIGN', 'name': name, 'value':value, 'pos': token_positions[start]}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'while':
-        return parse_while(tokens, i + 1, n)
+        stmt, i = parse_while(tokens, i + 1, n)
+        stmt['pos'] = token_positions[start]
+        return stmt, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'for':
-        return parse_for(tokens, i + 1, n)
+        stmt, i = parse_for(tokens, i + 1, n)
+        stmt['pos'] = token_positions[start]
+        return stmt, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'break':
-        return {'type':'BREAK'}, i + 1
+        return {'type':'BREAK', 'pos': token_positions[start]}, i + 1
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'continue':
-        return {'type':'CONTINUE'}, i + 1
+        return {'type':'CONTINUE', 'pos': token_positions[start]}, i + 1
 
     else:
-        raise SyntaxError(f": Unexpected Token {tokens[i]}")
+        raise error_at(tokens, i, f": Unexpected Token {tokens[i]}")
 
 def parse_comparisons(tokens, i, n):
     left, i = parse_expression(tokens, i, n)
@@ -244,7 +262,7 @@ def parse_expression(tokens, i, n):
 
 def parse_factor(tokens, i, n):
     if i >= n:
-        raise SyntaxError(": Expected a value but the code ended")
+        raise error_at(tokens, i, ": Expected a value but the code ended")
 
     token_type, token_value = tokens[i]
 
@@ -258,10 +276,10 @@ def parse_factor(tokens, i, n):
     if token_type == 'L_PAREN':
         node, i = parse_or(tokens, i + 1, n)
         if i >= n or tokens[i][0] != 'R_PAREN':
-            raise SyntaxError(": Expected ')' to close the bracket")
+            raise error_at(tokens, i, ": Expected ')' to close the bracket")
         return node ,i + 1
 
-    raise SyntaxError(f": Unexpected token {tokens[i]}")
+    raise error_at(tokens, i, f": Unexpected token {tokens[i]}")
 
 def parse_term(tokens, i, n):
     left, i = parse_unary(tokens, i, n)
