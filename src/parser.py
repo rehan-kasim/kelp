@@ -1,10 +1,33 @@
 from lexer import lexer, token_positions
 
 
+def parse_call(tokens, i, n):
+    name = tokens[i][1]
+    i += 2
+
+    args = []
+
+    while i < n and tokens[i][0] != 'R_PAREN':
+        arg, i = parse_or(tokens, i, n)
+        args.append(arg)
+
+        if i < n and tokens[i][0] == 'COMMA':
+            i += 1
+            if i < n and tokens[i][0] == 'R_PAREN':
+                raise error_at(tokens, i, ": Trailing comma is not accepted")
+        elif i < n and tokens[i][0] != 'R_PAREN':
+            raise error_at(tokens, i, ": Expected ',' or ')' after arguments")
+
+    if i >= n:
+        raise error_at(tokens, i, f": Expected ')' after arguments of {name}")
+    i += 1
+
+    return {'kind':'CALL', 'name':name, 'args':args}, i
+
 def parse_function(tokens, i, n):
     if i >= n or tokens[i][0] != 'IDENT':
-        raise error_at(tokens, i, ": Expected a identifier after 'function'")
-    name = tokens[i][0]
+        raise error_at(tokens, i, ": Expected a name after 'function'")
+    name = tokens[i][1]
     i += 1
 
     if i >= n or tokens[i][0] != 'L_PAREN':
@@ -13,10 +36,10 @@ def parse_function(tokens, i, n):
 
     params = []
 
-    while i >= n or tokens[i][0] != 'R_PAREN':
+    while i < n and tokens[i][0] != 'R_PAREN':
         if tokens[i][0] != 'IDENT':
-            raise error_at(tokens, i, ": Expected parameters for the function")
-        params.append(('PARAM',tokens[i][1]))
+                raise error_at(tokens, i, ": Expected parameters for the function")
+        params.append(tokens[i][1])
         i += 1
 
         if i < n and tokens[i][0] == 'COMMA':
@@ -27,7 +50,7 @@ def parse_function(tokens, i, n):
             raise error_at(tokens, i, ": Expected ',' or ')' after the parameter")
 
     if i >= n:
-        raise error_at(tokens, i, ": Expected '(' after the parameters")
+        raise error_at(tokens, i, ": Expected ')' after the parameters")
     i += 1
     
     body, i = parse_block(tokens, i, n)
@@ -35,13 +58,13 @@ def parse_function(tokens, i, n):
 
 def error_at(tokens, i, message):
     if not tokens:
-        return error_at(tokens, i, f": {message}")
-
+        return SyntaxError(f"Error : {message}")
+        
     if i >= len(tokens):
         i = len(tokens) - 1
-        message = message + " (end of code)"
+        message += " (end of code)"
     line, column = token_positions[i]
-    return SyntaxError(f": at line {line}, column {column} : {message}")
+    return SyntaxError(f"Error at line {line}, column {column} {message}")
 
 CONVERSIONS = ('int', 'str', 'float', 'bool')
 
@@ -206,6 +229,10 @@ def parse_statement(tokens, i, n):
         stmt['pos'] = token_positions[start]
         return stmt, i
 
+    elif tokens[i][0] == 'IDENT' and i + 1 < n and tokens[i + 1][0] == 'L_PAREN':
+        value, i = parse_or(tokens, i, n)
+        return {'type': 'EXPRESSION', 'value':value, 'pos': token_positions[start]}, i
+
     elif tokens[i][0] == 'IDENT':
         name = tokens[i][1]
         i += 1
@@ -309,10 +336,12 @@ def parse_factor(tokens, i, n):
         raise error_at(tokens, i, ": Expected a value but the code ended")
 
     token_type, token_value = tokens[i]
-
-
+    
     if token_type == 'IDENT' and token_value in CONVERSIONS:
         return parse_conversion(tokens, i, n)
+
+    if token_type == 'IDENT' and i + 1 < n and tokens[i + 1][0] == 'L_PAREN':
+        return parse_call(tokens, i, n)
 
     if token_type in ('INT', 'FLOAT', 'STRING', 'IDENT', 'BOOLEAN', 'NULL'):
         return {'kind': token_type,'value' : token_value} ,i + 1
