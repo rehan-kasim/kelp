@@ -79,6 +79,9 @@ def execute_statement(stmt, variables):
     if stmt['type'] ==  'LET':
         variables.define(stmt['name'], get_value(stmt['value'], variables))
 
+    elif stmt['type'] == 'CONST':
+        variables.define(stmt['name'], get_value(stmt['value'], variables), True)
+
     elif stmt['type'] == 'ASSIGN': 
         variables.assign(stmt['name'], get_value(stmt['value'], variables))
 
@@ -318,6 +321,7 @@ class Scope:
     def __init__(self, parent = None):
         self.values = {}
         self.parent = parent
+        self.constants = set()
 
     def lookup(self, name):
         scope = self
@@ -333,13 +337,19 @@ class Scope:
             scope = scope.parent
         return scope
 
-    def define(self, name, value):
+    def define(self, name, value, is_const = False):
         self.values[name] = value
+        if is_const:
+            self.constants.add(name)
+        else:
+            self.constants.discard(name)
 
     def assign(self, name, value):
         scope = self
         while scope is not None:
             if name in scope.values:
+                if name in scope.constants:
+                    raise KelpRuntimeError("Cannot assign constant new values")
                 scope.values[name] = value
                 return
             scope = scope.parent
