@@ -222,7 +222,7 @@ def parse_statement(tokens, i, n):
             i += 1
             value, i = parse_or(tokens, i, n)
         else:
-            value = {'kind': 'NULL', 'value':value}
+            value = {'kind': 'NULL', 'value': None}
         return {'type':'CONST', 'name':name, 'value':value, 'pos':token_positions[start]}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
