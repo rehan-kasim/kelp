@@ -3,13 +3,32 @@ from errors import BreakSignal, ContinueSignal, KelpRuntimeError, ReturnSignal
 # kelpreter
 
 def call_function(call, variables):
-    pass
+    func = variables.lookup(call['name'])
+    if not isinstance(func, dict) or func.get('type') != 'FUNCTION':
+        raise KelpRuntimeError(f"'{call['name']}' not function")
+
+    if len(call['args']) != len(func['params']):
+        raise KelpRuntimeError(
+            f"'{call['name']}' expects {len(func['params'])} arguments, "
+            f"got {len(call['args'])}"
+        )
+    arg_values = [get_value(arg, variables) for arg in call['args']]
+
+    function_scope = Scope(parent = variables.root())
+
+    for name, value in zip(func['params'], arg_values):
+        function_scope.define(name, value)
+    try:
+        run_block(func['body'], function_scope)
+    except ReturnSignal as signal:
+        return signal.value
+    return None
 
 def to_text(value):
     return str(format_value(value))
 
 def convert(target, value):
-    if target is None:
+    if value is None:
         raise KelpRuntimeError(f"Cannot convert null to {target}")
     
     if target == 'str':
@@ -24,7 +43,7 @@ def convert(target, value):
             return False
 
     if isinstance(value, bool):
-        raise KelpRuntimeError(f"Cannot convert {type_name(value)} to boolean")
+        raise KelpRuntimeError(f"Cannot convert boolean {type_name(value)} to boolean")
 
     if isinstance(value, str):
         try:
@@ -66,6 +85,9 @@ def execute_statement(stmt, variables):
     elif stmt['type'] == 'PRINT':
         result = get_value(stmt['value'], variables)
         print(format_value(result))
+
+    elif stmt['type'] == 'EXPRESSION':
+        get_value(stmt['value'], variables)
 
     elif stmt['type'] == 'BREAK':
         raise BreakSignal
@@ -246,7 +268,7 @@ def get_value(value, variables):
         operand = get_value(value['operand'], variables)
 
         if op == 'not':
-            return require_bool(operand, 'not')
+            return not require_bool(operand, 'not')
 
         if op == '-':
             
@@ -269,15 +291,26 @@ def get_value(value, variables):
         operand = get_value(value['operand'], variables)
         return convert(value['target'], operand)
 
+    if kind == 'CALL':
+        return call_function(value, variables)
+
     return value['value']
     
 def interpreter(statements):
     global_scope = Scope()
+
+    for stmt in statements:
+        if stmt['type'] == 'FUNCTION':
+            global_scope.define(stmt['name'], stmt)
+        
     try:
         for stmt in statements:
-            run_statement(stmt, global_scope)
+            if stmt['type'] != 'FUNCTION':
+                run_statement(stmt, global_scope)
     except (BreakSignal, ContinueSignal):
         raise KelpRuntimeError("'break' and 'continue' can only be used inside loops")
+    except ReturnSignal:
+        raise KelpRuntimeError("'return' can only be used inside a function")
 
 # Classes
 
@@ -293,7 +326,12 @@ class Scope:
                 return scope.values[name]
             scope = scope.parent
         raise KelpRuntimeError(f"Undefined variable '{name}'")
-                
+
+    def root(self):
+        scope = self
+        while scope.parent is not None:
+            scope = scope.parent
+        return scope
 
     def define(self, name, value):
         self.values[name] = value
