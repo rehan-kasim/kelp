@@ -10,7 +10,6 @@ Everything In this File Will be added to the language
 ## Strings
 - [ ] String length, indexing and slicing(will be added)
 - [ ] string functions(after function is done)
-- [ ] String interpolation(could be added)
 
 ## Input and output
 - [ ] input() to read from the user()
