@@ -236,3 +236,50 @@ while (n < 2) {
     let t = n * 2
     n = n + 1
 }
+
+const a = 5
+print(a)
+const b
+print(b)
+const c = 1 + 2 * 3
+print(c)
+const d = 1
+if (true) {
+    let d = 2
+    print(d)
+}
+print(d)
+function show() {
+    return d
+}
+print(show())
+function bad() {
+    const k = 1
+    return k
+}
+print(bad())
+let m = 1
+const m = 2
+print(m)
+
+function add(a, b) { return a + b }
+print(add(2, 3))
+
+function greet(name) { print("hi " + name) }
+greet("Rehan")
+
+function fact(n) {
+    if (n <= 1) { return 1 }
+    return n * fact(n - 1)
+}
+print(fact(5))
+
+function nothing() { }
+print(nothing())
+
+print(int("42") + 1)
+print(not true)
+
+let i = 0
+while (i < 2) { i++ }
+print(i)
