@@ -212,6 +212,19 @@ def parse_statement(tokens, i, n):
         i += 1
         return {'type': 'PRINT', 'value': value, 'pos': token_positions[start]}, i
 
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'const':
+        i += 1
+        if i >= n or tokens[i][0] != 'IDENT':
+            raise error_at(tokens, i, ": Expected a variable name after 'const'")
+        name = tokens[i][1]
+        i += 1
+        if i < n and tokens[i][0] == 'EQUALS':
+            i += 1
+            value, i = parse_or(tokens, i, n)
+        else:
+            value = {'kind': 'NULL', 'value':value}
+        return {'type':'CONST', 'name':name, 'value':value, 'pos':token_positions[start]}, i
+
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
         i += 1
         if i >= n or tokens[i][0] != 'IDENT':
