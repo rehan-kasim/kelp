@@ -192,4 +192,4 @@ def lexer(code):
     return tokens
 
 if __name__ == '__main__':
-    print(lexer('42 3.14 123'))
+    print(lexer('import math'))
