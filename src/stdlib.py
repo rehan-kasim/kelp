@@ -1,4 +1,5 @@
 import math
+from random import randint
 
 from errors import KelpRuntimeError
 
@@ -151,6 +152,11 @@ def math_gcd(a ,b):
     is_number(b, 'math.gcd')
     return math.gcd(a, b)
 
+def math_random(a, b):
+    is_number(a, 'math.random')
+    is_number(b, 'math.random')
+    return randint(a, b)
+
 MODULES = {
     'math': {
         'pi': math.pi,
@@ -182,5 +188,6 @@ MODULES = {
         'hypot': (math_hypot, 2),
         'gcd': (math_gcd, 2),
         'lcm': (math_lcm, 2),
+        'random': (math_random, 2)
     }
 }
