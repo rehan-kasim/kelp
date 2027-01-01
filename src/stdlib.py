@@ -28,6 +28,19 @@ def math_abs(a):
     is_number(a, 'math.abs')
     return abs(a)
 
+def math_pow(a, b):
+    is_number(a, 'math.pow')
+    is_number(b, 'math.pow')
+    return math.pow(a, b)
+
+def math_floor(a):
+    is_number(a, 'math.floor')
+    return math.floor(a)
+
+def math_ceil(a):
+    is_number(a, 'math.ceil')
+    return math.ceil(a)
+
 MODULES = {
     'math': {
         'pi': math.pi,
