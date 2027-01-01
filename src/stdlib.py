@@ -141,8 +141,6 @@ def math_hypot(a, b):
         raise KelpRuntimeError(f"math.hypot: side {b} canno be smaller than zero")
     return math.hypot(a, b)
 
-# String Functions
-
 MODULES = {
     'math': {
         'pi': math.pi,
