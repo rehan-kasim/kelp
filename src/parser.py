@@ -1,12 +1,9 @@
 from lexer import lexer, token_positions
 
 
-def parse_call(tokens, i, n):
-    name = tokens[i][1]
-    i += 2
-
+def parse_arg(tokens, i, n):
     args = []
-
+    
     while i < n and tokens[i][0] != 'R_PAREN':
         arg, i = parse_or(tokens, i, n)
         args.append(arg)
@@ -15,13 +12,18 @@ def parse_call(tokens, i, n):
             i += 1
             if i < n and tokens[i][0] == 'R_PAREN':
                 raise error_at(tokens, i, ": Trailing comma is not accepted")
+                
         elif i < n and tokens[i][0] != 'R_PAREN':
-            raise error_at(tokens, i, ": Expected ',' or ')' after arguments")
-
+            raise error_at(tokens, i, ": Expected ',' '.' after the arguments")
+        
     if i >= n:
-        raise error_at(tokens, i, f": Expected ')' after arguments of {name}")
+        raise error_at(tokens, i, ": Expected ')' after the arguments")
     i += 1
+    return args, i
 
+def parse_call(tokens, i, n):
+    name = tokens[i][1]
+    args, i = parse_arg(tokens, i + 2, n)
     return {'kind':'CALL', 'name':name, 'args':args}, i
 
 def parse_function(tokens, i, n):
@@ -166,8 +168,10 @@ def parse_block(tokens, i, n):
     statements = []
     while i < n and tokens[i][0] != 'R_BRACE':
         statement, i = parse_statement(tokens, i, n)
+        if statement['type'] == 'IMPORT':
+            raise error_at(tokens, i - 1, ": 'import' is only allowed top level")
         statements.append(statement)
-
+ 
     if i >= n:
         raise error_at(tokens, i, ": Expected '}' to close the block")
     return statements, i + 1
@@ -212,18 +216,18 @@ def parse_statement(tokens, i, n):
         i += 1
         return {'type': 'PRINT', 'value': value, 'pos': token_positions[start]}, i
 
-    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'const':
+    elif tokens[i][0] == 'IDENT' and i + 3 < n and tokens[i + 1][0] == 'DOT' and tokens[i + 3][0] == 'L_PAREN':
+        value, i = parse_or(tokens, i, n)
+        return {'type':'EXPRESSION', 'value':value, 'pos':token_positions[start]}, i
+  
+
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'import':
         i += 1
-        if i >= n or tokens[i][0] != 'IDENT':
-            raise error_at(tokens, i, ": Expected a variable name after 'const'")
+        if i >= n or tokens[i][0] != 'IDENT':   
+            raise error_at(tokens, i, ": Expected identifier after 'import'")
         name = tokens[i][1]
         i += 1
-        if i < n and tokens[i][0] == 'EQUALS':
-            i += 1
-            value, i = parse_or(tokens, i, n)
-        else:
-            value = {'kind': 'NULL', 'value': None}
-        return {'type':'CONST', 'name':name, 'value':value, 'pos':token_positions[start]}, i
+        return {'type':'IMPORT', 'name':name, 'pos': token_positions[start]}, i
 
     elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'let':
         i += 1
@@ -241,6 +245,19 @@ def parse_statement(tokens, i, n):
         stmt, i = parse_if(tokens, i + 1, n)
         stmt['pos'] = token_positions[start]
         return stmt, i
+
+    elif tokens[i][0] == 'KEYWORD' and tokens[i][1] == 'const':
+        i += 1
+        if i >= n or tokens[i][0] != 'IDENT':
+            raise error_at(tokens, i, ": Expected a variable name after 'const'")
+        name = tokens[i][1]
+        i += 1
+        if i < n and tokens[i][0] == 'EQUALS':
+            i += 1
+            value, i = parse_or(tokens, i, n)
+        else:
+            value = {'kind': 'NULL', 'value': None}
+        return {'type':'CONST', 'name':name, 'value':value, 'pos':token_positions[start]}, i
 
     elif tokens[i][0] == 'IDENT' and i + 1 < n and tokens[i + 1][0] == 'L_PAREN':
         value, i = parse_or(tokens, i, n)
@@ -349,6 +366,18 @@ def parse_factor(tokens, i, n):
         raise error_at(tokens, i, ": Expected a value but the code ended")
 
     token_type, token_value = tokens[i]
+
+    if token_type == 'IDENT' and i + 1 < n and tokens[i + 1][0] == 'DOT':
+        if i + 2 >= n or tokens[i + 2][0] != 'IDENT':
+            raise error_at(tokens, i + 2, ": Expected a name after '.'")
+            
+        module = token_value
+        member = tokens[i + 2][1]
+        if i + 3 < n and tokens[i + 3][0] == 'L_PAREN':
+            args, i = parse_arg(tokens, i + 4, n)
+            return {'kind':'CALL', 'name': member, 'module': module, 'args': args}, i
+            
+        return {'kind': 'MEMBER', 'module': module, 'name':member}, i + 3
     
     if token_type == 'IDENT' and token_value in CONVERSIONS:
         return parse_conversion(tokens, i, n)
@@ -389,4 +418,4 @@ def parser(tokens):
     return statements
 
 if __name__ == '__main__':
-    print(parser(lexer('for (let i = 0; i < 3; i++) {print(i)}')))
+    print(parser(lexer('import math\nprint(math.sqrt(16))\nmath.show()')))
