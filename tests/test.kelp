@@ -283,3 +283,31 @@ print(not true)
 let i = 0
 while (i < 2) { i++ }
 print(i)
+
+import math
+import tools
+
+print("--- builtins ---")
+print(math.sqrt(16))
+print(math.pi)
+print(math.floor(2.7))
+print(math.max(3, 9))
+print(math.abs(-5))
+print(math.pow(2, 10))
+print(math.gcd(12, 18))
+print(math.logb(8, 2))
+
+print("--- file module ---")
+tools.greet("Rehan")
+print(tools.double(21))
+print(tools.version)
+print(tools.name)
+print(tools.bump())
+print(tools.bump())
+print(math.sqrt(tools.double(8)))
+
+print("--- normal function ---")
+function add(a, b) {
+    return a + b
+}
+print(add(1, 2))
