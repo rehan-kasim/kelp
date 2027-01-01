@@ -11,7 +11,7 @@ def is_number(value, name):
 def math_sqrt(a):
     is_number(a, 'math.sqrt')
     if a < 0:
-        raise KelpRuntimeError("Cannot take square root of a negative number")
+        raise KelpRuntimeError("math.sqrt: cannot take square root of a negative number")
     return math.sqrt(a)
 
 def math_min(a, b):
@@ -82,19 +82,63 @@ def math_degrees(a):
     is_number(a, 'math.degrees')
     return math.degrees(a)
 
-def math_areaofcircle(a):
-    is_number(a, 'math.areaofcircle')
+def math_areacircle(a):
+    is_number(a, 'math.areacircle')
     if a < 0:
-        raise KelpRuntimeError("Radius of circle cannot negative")
+        raise KelpRuntimeError("math.areacircle: radius of circle cannot negative")
     area = math.pi * math.pow(a, 2)
     return area
 
-def math_circumference(a):
-    is_number(a, 'math.circumference')
+def math_circum(a):
+    is_number(a, 'math.circum')
     if a < 0:
-        raise KelpRuntimeError("Radius of circle cannot be negative")
+        raise KelpRuntimeError("math.circum: radius of circle cannot be negative")
     circumference = 2 * math.pi * a
     return circumference
+
+def math_sign(a):
+    is_number(a, 'math.sign')
+    if a == 0:
+        return 0
+    elif a > 0:
+        return 1
+    elif a < 0:
+        return -1
+
+def math_log2(a):
+    is_number(a, 'math.log2')
+    if a <= 0:
+        raise KelpRuntimeError("math.log2: number must be bigger than '0'")
+    return math.log2(a)
+
+def math_log10(a):
+    is_number(a, 'math.log10')
+    if a <= 0:
+        raise KelpRuntimeError("math.log10: number must be bigger than '0'")
+    return math.log10(a)
+
+def math_log(a):
+    is_number(a, 'math.log')
+    if a <= 0:
+        raise KelpRuntimeError("math.log: number must be bigger than '0'")
+    return math.log(a)
+
+def math_logb(a, b):
+    is_number(a , 'math.logb')
+    is_number(b , 'math.logb')
+    if a <= 0:
+        raise KelpRuntimeError("math.logb: number must be bigger than '0'")
+    if b <= 0 or b == 1:
+        raise KelpRuntimeError("math.logb: base must be bigger then '0' and not equal to '1'")
+
+def math_hypot(a, b):
+    is_number(a, 'math.hypot')
+    is_number(a, 'math.hypot')
+    if a <= 0:
+        raise KelpRuntimeError(f"math.hypot: side {a} cannot be smaller than zero")
+    if b <= 0:
+        raise KelpRuntimeError(f"math.hypot: side {b} canno be smaller than zero")
+    return math.hypot(a, b)
 
 MODULES = {
     'math': {
