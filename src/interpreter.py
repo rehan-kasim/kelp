@@ -1,29 +1,92 @@
+import os
+
 from errors import BreakSignal, ContinueSignal, KelpRuntimeError, ReturnSignal
+from lexer import lexer
+from parser import parser
+from stdlib import MODULES
 
 # kelpreter
+loaded = {}
 
-def call_function(call, variables):
-    func = variables.lookup(call['name'])
-    if not isinstance(func, dict) or func.get('type') != 'FUNCTION':
-        raise KelpRuntimeError(f"'{call['name']}' not function")
+def run_module(statements, scope):
+    for stmt in statements:
+        if stmt['type'] == 'FUNCTION':
+            stmt['home'] = scope
+            scope.define(stmt['name'], stmt)
+    for stmt in statements:
+        if stmt['type'] != 'FUNCTION':
+            run_statement(stmt, scope)
 
-    if len(call['args']) != len(func['params']):
-        raise KelpRuntimeError(
-            f"'{call['name']}' expects {len(func['params'])} arguments, "
-            f"got {len(call['args'])}"
-        )
-    arg_values = [get_value(arg, variables) for arg in call['args']]
+def run_function(func, name, arg_values):
+    if len(arg_values) != len(func['params']):
+        raise KelpRuntimeError(f"'{name}' expects '{len(func['params'])}' arguments got '{len(arg_values)}' arguments")
+        
+    function_scope = Scope(parent = func['home'])
 
-    function_scope = Scope(parent = variables.root())
-
-    for name, value in zip(func['params'], arg_values):
-        function_scope.define(name, value)
+    for pname, value in zip(func['params'], arg_values):
+        function_scope.define(pname, value)
     try:
         run_block(func['body'], function_scope)
     except ReturnSignal as signal:
         return signal.value
-    return None
 
+    return None
+    
+def call_function(call, variables):
+    func = variables.lookup(call['name'])
+    if not isinstance(func, dict) or func.get('type') != 'FUNCTION':
+        raise KelpRuntimeError(f"'{call['name']}' not function")
+        
+    arg_values = [get_value(arg, variables) for arg in call['args']]
+    return run_function(func, call['name'], arg_values)
+
+def call_module_function(call, variables):
+    module_name = call['module']
+    name = call['name']
+    module = variables.root().modules.get(module_name)
+
+    if module is None:
+        raise KelpRuntimeError(f"Module '{module_name}' is not imported")
+
+    arg_values = [get_value(arg, variables) for arg in call['args']]
+
+    if isinstance(module, dict):
+        member = module.get(name)
+
+        if member is None:
+            raise KelpRuntimeError(f"Module '{module_name}' has no member '{name}'")
+        if not isinstance(member, tuple):
+            raise KelpRuntimeError(f"'{module_name}.{name}' is not a function")
+        fn, arity = member
+        if len(arg_values) != arity:
+            raise KelpRuntimeError(f"'{module_name}.{name}' expects {arity} arguments, got {len(arg_values)}")
+
+        return fn(*arg_values)
+
+    func = module.values.get(name)
+    if func is None:
+        raise KelpRuntimeError(f"Module '{module_name}' has no member '{name}'")
+    if not isinstance(func, dict) or func.get('type') != 'FUNCTION':
+        raise KelpRuntimeError(f"'{module_name}.{name}' is not a function")
+    return run_function(func, f"{module_name}.{name}", arg_values)
+
+def load_file_module(name, variables):
+    folder = variables.root().folder
+    path = os.path.abspath(os.path.join(folder, name + '.kelp'))
+
+    if not os.path.exists(path):
+        raise KelpRuntimeError(f"Module '{name}' not found")
+    if path in loaded:
+        return loaded[path]
+    scope = Scope()
+    scope.folder = os.path.dirname(path)
+    loaded[path] = scope
+
+    with open(path, encoding='UTF-8') as f:
+        code = f.read()
+    run_module(parser(lexer(code)), scope)
+    return scope
+    
 def to_text(value):
     return str(format_value(value))
 
@@ -134,7 +197,16 @@ def execute_statement(stmt, variables):
             run_statement(stmt['update'], loop_scope)
 
     elif stmt['type'] == 'FUNCTION':
+        stmt['home'] = variables
         variables.define(stmt['name'], stmt)
+
+    elif stmt['type'] == 'IMPORT':
+        name = stmt['name']
+        if name in MODULES:
+            module = MODULES[name]
+        else:
+            module = load_file_module(name, variables)
+        variables.root().modules[name] = module
 
     elif stmt['type'] == 'RETURN':
         value = None
@@ -295,21 +367,42 @@ def get_value(value, variables):
         return convert(value['target'], operand)
 
     if kind == 'CALL':
+        if 'module' in value:
+            return call_module_function(value, variables)
         return call_function(value, variables)
+
+    if kind == 'MEMBER':
+        module_name = value['module']
+        name = value['name']
+        module = variables.root().modules.get(module_name)
+        
+        if module is None:
+            raise KelpRuntimeError(f"Module '{module_name}' is not imported")
+        if isinstance(module, dict):
+            if name not in module:
+                raise KelpRuntimeError(f"Module '{module_name}' has no member '{name}'")
+            member = module[name]
+            if isinstance(member, tuple):
+                raise KelpRuntimeError(f"'{module_name}.{name}' is a function it needs ( )")
+            return member
+    
+        if name not in module.values:
+            raise KelpRuntimeError(f"Module '{module_name}' has no member '{name}'")
+        member = module.values[name]
+        
+        if isinstance(member, dict) and member.get('type') == 'FUNCTION':
+            raise KelpRuntimeError(f"'{module_name}.{name}' is a function it needs ( )")
+        return member
 
     return value['value']
     
-def interpreter(statements):
-    global_scope = Scope()
-
-    for stmt in statements:
-        if stmt['type'] == 'FUNCTION':
-            global_scope.define(stmt['name'], stmt)
-        
+def interpreter(statements, folder):
+    loaded.clear()
+    scope = Scope()
+    scope.folder = folder
+    
     try:
-        for stmt in statements:
-            if stmt['type'] != 'FUNCTION':
-                run_statement(stmt, global_scope)
+        run_module(statements, scope)
     except (BreakSignal, ContinueSignal):
         raise KelpRuntimeError("'break' and 'continue' can only be used inside loops")
     except ReturnSignal:
@@ -322,6 +415,8 @@ class Scope:
         self.values = {}
         self.parent = parent
         self.constants = set()
+        self.modules = {}
+        self.folder = None
 
     def lookup(self, name):
         scope = self
