@@ -1,21 +1,27 @@
-function add(a, b) { return a + b }
-print(add(2, 3))
+import math
+import tools
 
-function greet(name) { print("hi " + name) }
-greet("Rehan")
+print("--- builtins ---")
+print(math.sqrt(16))
+print(math.pi)
+print(math.floor(2.7))
+print(math.max(3, 9))
+print(math.abs(-5))
+print(math.pow(2, 10))
+print(math.gcd(12, 18))
+print(math.logb(8, 2))
 
-function fact(n) {
-    if (n <= 1) { return 1 }
-    return n * fact(n - 1)
+print("--- file module ---")
+tools.greet("Rehan")
+print(tools.double(21))
+print(tools.version)
+print(tools.name)
+print(tools.bump())
+print(tools.bump())
+print(math.sqrt(tools.double(8)))
+
+print("--- normal function ---")
+function add(a, b) {
+    return a + b
 }
-print(fact(5))
-
-function nothing() { }
-print(nothing())
-
-print(int("42") + 1)
-print(not true)
-
-let i = 0
-while (i < 2) { i++ }
-print(i)
+print(add(1, 2))
