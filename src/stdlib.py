@@ -141,6 +141,16 @@ def math_hypot(a, b):
         raise KelpRuntimeError(f"math.hypot: side {b} canno be smaller than zero")
     return math.hypot(a, b)
 
+def math_lcm(a, b):
+    is_number(a, 'math.lcm')
+    is_number(b, 'math.lcm')
+    return math.lcm(a, b)
+
+def math_gcd(a ,b):
+    is_number(a, 'math.gcd')
+    is_number(b, 'math.gcd')
+    return math.gcd(a, b)
+
 MODULES = {
     'math': {
         'pi': math.pi,
