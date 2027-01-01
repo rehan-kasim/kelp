@@ -1,16 +1,16 @@
 import sys
+import os
 
+from errors import KelpRuntimeError
 from lexer import lexer
 from parser import parser
 from interpreter import interpreter
-from errors import KelpRuntimeError
-
-def run(code):
+    
+def run(code, path):
     try:
         tokens = lexer(code)
         statements = parser(tokens)
-        interpreter(statements)
-        
+        interpreter(statements, os.path.dirname(os.path.abspath(path)))
     except SyntaxError as error:
         print(f"Kelp SyntaxError {error}")
     except KelpRuntimeError as error:
@@ -33,7 +33,7 @@ def main():
         print(f"Error : File {path} not found")
         return
     
-    run(code)
+    run(code, path)
 
 if __name__ == '__main__':
     main()
