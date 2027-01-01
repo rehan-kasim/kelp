@@ -3,6 +3,7 @@ import math
 from errors import KelpRuntimeError
 
 
+# Math functions
 def is_number(value, name):
     if not isinstance(value, (int, float)):
         raise KelpRuntimeError(f"'{name} needs a number")
@@ -139,6 +140,8 @@ def math_hypot(a, b):
     if b <= 0:
         raise KelpRuntimeError(f"math.hypot: side {b} canno be smaller than zero")
     return math.hypot(a, b)
+
+# String Functions
 
 MODULES = {
     'math': {
