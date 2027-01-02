@@ -1,0 +1,12 @@
+let version = 2
+const name = "tools"
+let counter = 0
+
+function double(x) {
+    return x * 2
+}
+
+function bump() {
+    counter = counter + 1
+    return counter
+}

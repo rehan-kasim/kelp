@@ -1,0 +1,361 @@
+# This File is made for developmental purpose
+# Kelp self-test. Run: python src\main.py tests\test.kelp
+# Prints only failures, then a summary. Exit code 1 if anything failed.
+# To test a new feature, add a section and call expect(label, actual, expected).
+
+import math
+import random
+import check
+import time
+import os
+import convert
+import string
+import file
+import testtools
+import testtools
+import testa
+import testb
+
+let passed = 0
+let failed = 0
+
+function show(v) {
+    if (check.isnull(v)) {
+        return "null"
+    }
+    return str(v)
+}
+
+function expect(label, actual, expected) {
+    if (actual == expected) {
+        passed++
+    } else {
+        failed++
+        print("FAIL: " + label)
+        print("  expected: " + show(expected))
+        print("  got:      " + show(actual))
+    }
+}
+
+#* ---------- comments ---------- *#
+let c1 = 1 # trailing comment
+#* a multi
+   line comment *#
+let c2 = 2
+expect("comments", c1 + c2, 3)
+let hashtext = "#1"
+expect("hash inside text is not a comment", hashtext, "#1")
+
+# ---------- variables ----------
+let a = 10
+a += 5
+expect("+=", a, 15)
+a -= 3
+expect("-=", a, 12)
+a *= 2
+expect("*=", a, 24)
+a /= 4
+expect("/=", a, 6.0)
+a %= 4
+expect("%=", a, 2.0)
+let n = 5
+n++
+expect("++", n, 6)
+n--
+n--
+expect("--", n, 4)
+const k = 7
+expect("const", k, 7)
+const empty
+expect("const without value is null", check.isnull(empty), true)
+
+# ---------- types ----------
+expect("int", check.typeof(21), "number")
+expect("float", check.typeof(3.14), "number")
+expect("text", check.typeof("hi"), "text")
+expect("bool", check.typeof(true), "true/false")
+expect("null", check.typeof(null), "null")
+
+# ---------- arithmetic ----------
+expect("add", 10 + 5, 15)
+expect("sub", 10 - 5, 5)
+expect("mul", 10 * 5, 50)
+expect("div gives decimal", 10 / 4, 2.5)
+expect("div whole", 10 / 5, 2.0)
+expect("mod", 10 % 3, 1)
+expect("power", 2 ** 3, 8)
+expect("power is right to left", 2 ** 3 ** 2, 512)
+expect("negative", -5, -5)
+expect("power before minus", -2 ** 2, -4)
+let neg = 5
+expect("negate variable", -neg, -5)
+expect("precedence", 2 + 3 * 4, 14)
+expect("brackets", (2 + 3) * 4, 20)
+expect("text join", "Hello " + "Joe", "Hello Joe")
+expect("text plus number", "Age: " + 21, "Age: 21")
+
+# ---------- comparison ----------
+expect("==", 5 == 5, true)
+expect("!=", 5 != 3, true)
+expect(">", 5 > 3, true)
+expect("<", 5 < 3, false)
+expect(">=", 5 >= 5, true)
+expect("<=", 5 <= 3, false)
+expect("text compare", "a" < "b", true)
+expect("different types are not equal", "5" == 5, false)
+expect("int equals float", 1 == 1.0, true)
+expect("null equals null", null == null, true)
+
+# ---------- logic ----------
+expect("and", true and false, false)
+expect("or", false or true, true)
+expect("not", not false, true)
+expect("not is below comparison", not 1 == 2, true)
+expect("and stops early", false and (1 / 0 == 1), false)
+expect("or stops early", true or (1 / 0 == 1), true)
+
+# ---------- control flow ----------
+function grade(score) {
+    if (score >= 90) {
+        return "A"
+    } else if (score >= 50) {
+        return "B"
+    } else {
+        return "C"
+    }
+}
+expect("if", grade(95), "A")
+expect("else if", grade(60), "B")
+expect("else", grade(10), "C")
+
+let w = 0
+while (w < 3) {
+    w++
+}
+expect("while", w, 3)
+
+let sum = 0
+for (let i = 0; i < 10; i++) {
+    if (i == 2) { continue }
+    if (i == 5) { break }
+    sum += i
+}
+expect("for with continue and break", sum, 8)
+
+let pairs = 0
+for (let x = 0; x < 3; x++) {
+    for (let y = 0; y < 10; y++) {
+        if (y == 2) { break }
+        pairs++
+    }
+}
+expect("break only stops the inner loop", pairs, 6)
+
+# ---------- functions ----------
+expect("call before definition", later(), 7)
+function later() {
+    return 7
+}
+
+function add(p, q) {
+    return p + q
+}
+expect("function", add(2, 3), 5)
+
+function nothing() {
+    let unused = 1
+}
+expect("no return gives null", check.isnull(nothing()), true)
+
+function early() {
+    return
+}
+expect("bare return gives null", check.isnull(early()), true)
+
+function fact(m) {
+    if (m <= 1) {
+        return 1
+    }
+    return m * fact(m - 1)
+}
+expect("recursion", fact(5), 120)
+
+let total = 0
+function addToTotal(v) {
+    total += v
+}
+addToTotal(4)
+addToTotal(6)
+expect("function changes a global", total, 10)
+
+# ---------- conversions ----------
+expect("int from text", int("42"), 42)
+expect("int from decimal", int(3.9), 3)
+expect("float from text", float("2.5"), 2.5)
+expect("str from number", str(3.5), "3.5")
+expect("str from bool", str(true), "true")
+expect("bool from true", bool("true"), true)
+expect("bool from false", bool("false"), false)
+
+# ---------- file modules ----------
+expect("module function", testtools.double(21), 42)
+expect("module variable", testtools.version, 2)
+expect("module const", testtools.name, "tools")
+let counter = 100
+expect("module uses its own variables, first call", testtools.bump(), 1)
+expect("module state persists, second call", testtools.bump(), 2)
+expect("circular import a to b", testa.callb(), 2)
+expect("circular import b to a", testb.calla(), 1)
+
+# ---------- math ----------
+expect("math.pi", math.floor(math.pi * 100), 314)
+expect("math.e", math.floor(math.e * 100), 271)
+expect("math.sqrt", math.sqrt(16), 4.0)
+expect("math.abs", math.abs(-5), 5)
+expect("math.min", math.min(3, 9), 3)
+expect("math.max", math.max(3, 9), 9)
+expect("math.sign", math.sign(-4), -1)
+expect("math.floor", math.floor(2.7), 2)
+expect("math.ceil", math.ceil(2.1), 3)
+expect("math.pow", math.pow(2, 10), 1024)
+expect("math.cbrt", math.floor(math.cbrt(27) + 0.5), 3)
+expect("math.log2", math.floor(math.log2(8) + 0.5), 3)
+expect("math.log10", math.floor(math.log10(1000) + 0.5), 3)
+expect("math.logb", math.floor(math.logb(8, 2) + 0.5), 3)
+expect("math.sin", math.sin(0), 0.0)
+expect("math.cos", math.cos(0), 1.0)
+expect("math.atan2", math.atan2(0, 1), 0.0)
+expect("math.degrees", math.floor(math.degrees(math.pi) + 0.5), 180)
+expect("math.radians", math.radians(180), math.pi)
+expect("math.hypot", math.hypot(3, 4), 5.0)
+expect("math.areacircle", math.areacircle(1), math.pi)
+expect("math.circum", math.circum(1), 2 * math.pi)
+expect("math.gcd", math.gcd(12, 18), 6)
+expect("math.lcm", math.lcm(4, 6), 12)
+
+# ---------- random ----------
+random.seed(42)
+let first = random.int(1, 100)
+random.seed(42)
+let second = random.int(1, 100)
+expect("random.seed repeats", first, second)
+
+let ok = true
+for (let r = 0; r < 200; r++) {
+    let dice = random.int(1, 6)
+    if (dice < 1 or dice > 6) { ok = false }
+    let f = random.float()
+    if (f < 0 or f >= 1) { ok = false }
+    let u = random.uniform(2, 3)
+    if (u < 2 or u > 3) { ok = false }
+    let rg = random.range(0, 3)
+    if (rg < 0 or rg > 2) { ok = false }
+}
+expect("random values stay in range", ok, true)
+expect("random.bool is true/false", check.isbool(random.bool()), true)
+
+# ---------- check ----------
+expect("check.isnull", check.isnull(null), true)
+expect("check.isnumber", check.isnumber(5), true)
+expect("check.isnumber on bool", check.isnumber(true), false)
+expect("check.isint", check.isint(5), true)
+expect("check.isint on decimal", check.isint(5.0), false)
+expect("check.isfloat", check.isfloat(5.5), true)
+expect("check.istext", check.istext("hi"), true)
+expect("check.isbool", check.isbool(false), true)
+
+# ---------- time ----------
+expect("time.year", time.year() > 2024, true)
+expect("time.month", time.month() >= 1 and time.month() <= 12, true)
+expect("time.day", time.day() >= 1 and time.day() <= 31, true)
+expect("time.hour", time.hour() >= 0 and time.hour() <= 23, true)
+expect("time.minute", time.minute() >= 0 and time.minute() <= 59, true)
+expect("time.second", time.second() >= 0 and time.second() <= 59, true)
+expect("time.today length", string.len(time.today()), 10)
+expect("time.timestr length", string.len(time.timestr()), 8)
+expect("time.now", time.now() > 1700000000, true)
+let started = time.clock()
+time.sleep(0.05)
+expect("time.sleep and time.clock", time.clock() - started > 0.04, true)
+
+# ---------- os ----------
+let p = os.platform()
+expect("os.platform", p == "windows" or p == "linux" or p == "mac" or p == "other", true)
+expect("os.getenv unset is null", check.isnull(os.getenv("KELP_SURELY_NOT_SET_12345")), true)
+expect("os.cwd is text", check.istext(os.cwd()), true)
+
+# ---------- convert ----------
+expect("convert.tonumber int", convert.tonumber("42"), 42)
+expect("convert.tonumber decimal", convert.tonumber("3.5"), 3.5)
+expect("convert.tonumber spaces", convert.tonumber("  7  "), 7)
+expect("convert.isnumeric no", convert.isnumeric("abc"), false)
+expect("convert.isnumeric yes", convert.isnumeric("12"), true)
+expect("convert.tohex", convert.tohex(255), "ff")
+expect("convert.tobinary", convert.tobinary(10), "1010")
+expect("convert.tooctal", convert.tooctal(8), "10")
+expect("convert.fromhex", convert.fromhex("ff"), 255)
+expect("convert.fromhex negative", convert.fromhex("-ff"), -255)
+expect("convert.frombinary", convert.frombinary("1010"), 10)
+
+# ---------- string ----------
+expect("string.len", string.len("kelp"), 4)
+expect("string.upper", string.upper("kelp"), "KELP")
+expect("string.lower", string.lower("KELP"), "kelp")
+expect("string.capitalize", string.capitalize("hello world"), "Hello world")
+expect("string.title", string.title("hello world"), "Hello World")
+expect("string.swapcase", string.swapcase("aB"), "Ab")
+expect("string.reverse", string.reverse("abc"), "cba")
+expect("string.trim", string.trim("  hi  "), "hi")
+expect("string.ltrim", string.ltrim("  hi"), "hi")
+expect("string.rtrim", string.rtrim("hi  "), "hi")
+expect("string.repeat", string.repeat("ab", 3), "ababab")
+expect("string.padleft", string.padleft("7", 3), "  7")
+expect("string.padright", string.padright("7", 3), "7  ")
+expect("string.center", string.center("hi", 6), "  hi  ")
+expect("string.contains", string.contains("seaweed", "wee"), true)
+expect("string.startswith", string.startswith("seaweed", "sea"), true)
+expect("string.endswith", string.endswith("seaweed", "x"), false)
+expect("string.find", string.find("seaweed", "e"), 1)
+expect("string.find missing", string.find("seaweed", "z"), -1)
+expect("string.rfind", string.rfind("seaweed", "e"), 5)
+expect("string.count", string.count("seaweed", "e"), 3)
+expect("string.replace", string.replace("a-b-c", "-", "+"), "a+b+c")
+expect("string.replacefirst", string.replacefirst("a-b-c", "-", "+"), "a+b-c")
+expect("string.remove", string.remove("banana", "a"), "bnn")
+expect("string.charat", string.charat("seaweed", 3), "w")
+expect("string.slice", string.slice("seaweed", 0, 3), "sea")
+expect("string.left", string.left("seaweed", 3), "sea")
+expect("string.right", string.right("seaweed", 4), "weed")
+expect("string.insert", string.insert("helo", 3, "l"), "hello")
+expect("string.isempty", string.isempty(""), true)
+expect("string.isblank", string.isblank("  "), true)
+expect("string.isdigit", string.isdigit("123"), true)
+expect("string.isalpha", string.isalpha("abc1"), false)
+expect("string.isalnum", string.isalnum("abc1"), true)
+expect("string.isupper", string.isupper("ABC"), true)
+expect("string.islower", string.islower("ABC"), false)
+expect("string.ispalindrome", string.ispalindrome("level"), true)
+expect("string.ord", string.ord("A"), 65)
+expect("string.chr", string.chr(97), "a")
+expect("string.digits", string.digits, "0123456789")
+
+# ---------- file ----------
+let path = "kelp_selftest_tmp.txt"
+if (file.exists(path)) {
+    file.delete(path)
+}
+file.write(path, "hello")
+file.append(path, " world")
+expect("file.read", file.read(path), "hello world")
+expect("file.exists", file.exists(path), true)
+expect("file.size", file.size(path), 11)
+file.delete(path)
+expect("file.delete", file.exists(path), false)
+
+# ---------- summary ----------
+print("checks passed: " + passed)
+if (failed > 0) {
+    print("checks FAILED: " + failed)
+    os.exit(1)
+}
+print("ALL PASSED")

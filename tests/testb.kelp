@@ -1,0 +1,9 @@
+import testa
+
+function fb() {
+    return 2
+}
+
+function calla() {
+    return testa.fa()
+}

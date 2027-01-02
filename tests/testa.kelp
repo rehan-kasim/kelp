@@ -1,0 +1,9 @@
+import testb
+
+function fa() {
+    return 1
+}
+
+function callb() {
+    return testb.fb()
+}
