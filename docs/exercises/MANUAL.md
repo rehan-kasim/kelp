@@ -1,1 +1,0 @@
-Page UnderConstruction Complted with launch of the language
