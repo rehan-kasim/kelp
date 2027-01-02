@@ -9,7 +9,6 @@ Everything In this File Will be added to the language
 - [ ] string functions(after function is done)(i dont know when i will add this)
 
 ## Input and output
-- [ ] input() to read from the user() ( i think this might be the next feautre)
 - [ ] File reading and writing
 
 ## Tooling and errors
