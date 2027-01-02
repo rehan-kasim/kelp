@@ -136,6 +136,7 @@ def math_logb(a, b):
         raise KelpRuntimeError("math.logb: number must be bigger than '0'")
     if b <= 0 or b == 1:
         raise KelpRuntimeError("math.logb: base must be bigger then '0' and not equal to '1'")
+    return math.log(a, b)
 
 def math_hypot(a, b):
     is_number(a, 'math.hypot')
@@ -302,7 +303,7 @@ def file_read(path):
         if pyos.path.getsize(path) > MAX_FILE_SIZE:
             raise KelpRuntimeError("file.read: File too large")
         with open(path, 'r', encoding='utf-8') as f:
-            return f.read
+            return f.read()
     except FileNotFoundError:
         raise KelpRuntimeError(f"file.read : '{path}' not found")
     except UnicodeDecodeError:
