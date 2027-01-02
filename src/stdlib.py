@@ -445,7 +445,7 @@ def pad_fn(name, method):
 
 def string_repeat(s, n):
     is_text(s, 'string.repeat')
-    count_arg(s, 'string.repeat')
+    count_arg(n, 'string.repeat')
     if len(s) * n > MAX_STRING_LENGTH:
         raise KelpRuntimeError("string.repeat: result is too large")
     return s * n
@@ -524,6 +524,7 @@ def string_ord(ch):
     is_text(ch, 'string.ord')
     if len(ch) != 1:
         raise KelpRuntimeError("string.ord: needs exactly one character")
+    return ord(ch)
 
 def string_chr(code):
     is_int(code, 'string.chr')
