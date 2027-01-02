@@ -5,7 +5,8 @@ import math
 import datetime
 import sys
 import string as pystring
-from turtle import width
+import time as pytime
+import datetime
 
 from errors import KelpRuntimeError
 
@@ -532,6 +533,46 @@ def string_chr(code):
         raise KelpRuntimeError("string.chr: not a valid character code")
     return chr(code)
 
+# Time functions
+
+def time_now():
+    return pytime.time()
+
+def time_clock():
+    return pytime.perf_counter()
+    
+def time_sleep(s):
+    is_number(s, 'time.sleep')
+    if s < 0 or s > 60:
+        raise KelpRuntimeError("time.sleep: seconds must be between 0 and 60")
+    sys.stdout.flush()
+    pytime.sleep(s)
+    return None
+
+def time_today():
+    return datetime.date.today().isoformat()
+
+def time_timestr():
+    return datetime.datetime.now().strftime("%H:%M:%S")
+
+def time_year():
+    return datetime.datetime.now().year
+
+def time_month():
+    return datetime.datetime.now().month
+
+def time_day():
+    return datetime.datetime.now().day
+
+def time_hour():
+    return datetime.datetime.now().hour
+
+def time_minute():
+    return datetime.datetime.now().minute
+
+def time_second():
+    return datetime.datetime.now().second
+
 MODULES = {
     'math': {
         'pi': math.pi,
@@ -653,4 +694,18 @@ MODULES['string'] = {
     'insert': (string_insert, 3),
     'ord': (string_ord, 1),
     'chr': (string_chr, 1)
+}
+
+MODULES['time'] = {
+    'now':     (time_now, 0),
+    'clock':   (time_clock, 0),
+    'sleep':   (time_sleep, 1),
+    'today':   (time_today, 0),
+    'timestr': (time_timestr, 0),
+    'year':    (time_year, 0),
+    'month':   (time_month, 0),
+    'day':     (time_day, 0),
+    'hour':    (time_hour, 0),
+    'minute':  (time_minute, 0),
+    'second':  (time_second, 0),
 }
