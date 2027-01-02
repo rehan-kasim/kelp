@@ -360,7 +360,7 @@ def file_size(path):
 
 def convert_tonumber(s):
     is_text(s, 'convert.number')
-    s = s.strip
+    s = s.strip()
     if s == "" or "_" in s:
         raise KelpRuntimeError(f"convert.tonumber : '{s}' not a number")
     try:
