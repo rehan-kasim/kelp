@@ -320,6 +320,17 @@ def file_write(path, text):
             f.write(text)
     except OSError:
         raise KelpRuntimeError(f"file.write : cannot write '{path}'")
+
+def file_append(path, text):
+    check_path(path, 'file.append')
+    is_text(text, 'file.append')
+    if len(text) > MAX_FILE_SIZE:
+        raise KelpRuntimeError("file.append: text is too large")
+    try:
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(text)
+    except OSError:
+        raise KelpRuntimeError(f"file.append: cannot write '{path}'")
     
 def file_exists(path):
     check_path(path, 'file.exists')
@@ -402,4 +413,13 @@ MODULES['os'] = {
     'platform': (os_platform, 0),
     'getenv':   (os_getenv, 1),
     'cwd':      (os_cwd, 0),
+}
+
+MODULES['file'] = {
+    'read':   (file_read, 1),
+    'write':  (file_write, 2),
+    'append': (file_append, 2),
+    'exists': (file_exists, 1),
+    'delete': (file_delete, 1),
+    'size':   (file_size, 1),
 }
