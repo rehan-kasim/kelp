@@ -1,8 +1,6 @@
 import random as pyrandom
-import time as pytime
 import os as pyos
 import math
-import datetime
 import sys
 import string as pystring
 import time as pytime
@@ -532,47 +530,7 @@ def string_chr(code):
     if code < 0 or code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
         raise KelpRuntimeError("string.chr: not a valid character code")
     return chr(code)
-
-# Time functions
-
-def time_now():
-    return pytime.time()
-
-def time_clock():
-    return pytime.perf_counter()
     
-def time_sleep(s):
-    is_number(s, 'time.sleep')
-    if s < 0 or s > 60:
-        raise KelpRuntimeError("time.sleep: seconds must be between 0 and 60")
-    sys.stdout.flush()
-    pytime.sleep(s)
-    return None
-
-def time_today():
-    return datetime.date.today().isoformat()
-
-def time_timestr():
-    return datetime.datetime.now().strftime("%H:%M:%S")
-
-def time_year():
-    return datetime.datetime.now().year
-
-def time_month():
-    return datetime.datetime.now().month
-
-def time_day():
-    return datetime.datetime.now().day
-
-def time_hour():
-    return datetime.datetime.now().hour
-
-def time_minute():
-    return datetime.datetime.now().minute
-
-def time_second():
-    return datetime.datetime.now().second
-
 MODULES = {
     'math': {
         'pi': math.pi,
