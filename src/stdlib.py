@@ -4,9 +4,10 @@ import os as pyos
 import math
 import datetime
 import sys
+import string as pystring
+from turtle import width
 
 from errors import KelpRuntimeError
-
 
 # Math functions
 def is_number(value, name):
@@ -409,6 +410,127 @@ def convert_fromhex(s):
 def convert_frombinary(s):
     return parse_base(s, 2, '01', 'convert.frombinary')
 
+# string functions
+
+MAX_STRING_LENGTH = 100000
+# string helper functions
+
+def count_arg(n, name):
+    is_int(n, name)
+    if n < 0:
+        raise KelpRuntimeError(f"{name} : number cannot be negative")
+    return n
+
+def text_fn(name, method):
+    def fn(s):
+        is_text(s, name)
+        return method(s)
+    return fn
+
+def text2_fn(name, method):
+    def fn(s, part):
+        is_text(s, name)
+        is_text(part, name)
+        return method(s, part)
+    return fn
+
+def pad_fn(name, method):
+    def fn(s, width):
+        is_text(s, name)
+        count_arg(width, name)
+        if width > MAX_STRING_LENGTH:
+            raise KelpRuntimeError(f"{name}: width is too large")
+        return method(s, width)
+    return fn
+
+def string_repeat(s, n):
+    is_text(s, 'string.repeat')
+    count_arg(s, 'string.repeat')
+    if len(s) * n > MAX_STRING_LENGTH:
+        raise KelpRuntimeError("string.repeat: result is too large")
+    return s * n
+
+def string_count(s, part):
+    is_text(s, 'string.count')
+    is_text(part, 'string.count')
+    if part == '':
+        raise KelpRuntimeError("string.count: part cannot be empty")
+    return s.count(part)
+
+def string_remove(s, part):
+    is_text(s, 'string.remove')
+    is_text(part, 'string.remove')
+    if part == '':
+        raise KelpRuntimeError("string.remove: part cannot be empty")
+    return s.replace(part, '')
+
+def replace_checked(s, old, new, limit, name):
+    is_text(s, name)
+    is_text(old, name)
+    is_text(new, name)
+    if old == '':
+        raise KelpRuntimeError(f"{name}: old text cannot be empty")
+    times = s.count(old)
+    if limit is not None:
+        times = min(times, limit)
+    if len(s) + times * (len(new) - len(old)) > MAX_STRING_LENGTH:
+        raise KelpRuntimeError(f"{name}: result is too large")
+    if limit is None:
+        return s.replace(old, new)
+    return s.replace(old, new, limit)
+
+def string_replace(s, old, new):
+    return replace_checked(s, old, new, None, 'string.replace')
+    
+def string_replacefirst(s, old, new):
+    return replace_checked(s, old, new, 1, 'string.replacefirst')
+
+def string_slice(s, start, end):
+    is_text(s, 'string.slice')
+    count_arg(start, 'string.slice')
+    count_arg(end, 'string.slice')
+    if start > end or end > len(s):
+        raise KelpRuntimeError("string.slice: needs 0 <= start <= end <= length")
+    return s[start:end]
+
+def string_charat(s, i):
+    is_text(s, 'string.charat')
+    count_arg(i, 'string.charat')
+    if i >= len(s):
+        raise KelpRuntimeError(f"string.charat: index {i} is out of range")
+    return s[i]
+
+def string_left(s, n):
+    is_text(s, 'string.left')
+    count_arg(n, 'string.left')
+    return s[:n]
+
+def string_right(s, n):
+    is_text(s, 'string.right')
+    count_arg(n, 'string.right')
+    return s[max(len(s) - n, 0):]
+
+def string_insert(s, i, part):
+    is_text(s, 'string.insert')
+    count_arg(i, 'string.insert')
+    is_text(part, 'string.insert')
+    if i > len(s):
+        raise KelpRuntimeError(f"string.insert: index {i} is out of range")
+    if len(s) + len(part) > MAX_STRING_LENGTH:
+        raise KelpRuntimeError("string.insert: result is too large")
+    return s[:i] + part + s[i:]
+
+def string_ord(ch):
+    is_text(ch, 'string.ord')
+    if len(ch) != 1:
+        raise KelpRuntimeError("string.ord: needs exactly one character")
+
+def string_chr(code):
+    is_int(code, 'string.chr')
+    if code < 0 or code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
+        raise KelpRuntimeError("string.chr: not a valid character code")
+    return chr(code)
+
 MODULES = {
     'math': {
         'pi': math.pi,
@@ -485,4 +607,49 @@ MODULES['convert'] = {
     'tooctal':    (convert_tooctal, 1),
     'fromhex':    (convert_fromhex, 1),
     'frombinary': (convert_frombinary, 1),
+}
+
+MODULES['string'] = {
+    'digits': pystring.digits,
+    'lowercase': pystring.ascii_lowercase,
+    'uppercase': pystring.ascii_uppercase,
+    'punctuation': pystring.punctuation,
+    'len': (text_fn('string.len', len), 1),
+    'upper': (text_fn('string.upper', str.upper), 1),
+    'lower': (text_fn('string.lower', str.lower), 1),
+    'capitalize': (text_fn('string.capitalize', str.capitalize), 1),
+    'title': (text_fn('string.title', str.title), 1),
+    'swapcase': (text_fn('string.swapcase', str.swapcase), 1),
+    'reverse': (text_fn('string.reverse', lambda s: s[::-1]), 1),
+    'trim': (text_fn('string.trim', str.strip), 1),
+    'ltrim': (text_fn('string.ltrim', str.lstrip), 1),
+    'rtrim': (text_fn('string.rtrim', str.rstrip), 1),
+    'isempty': (text_fn('string.isempty', lambda s: s == ''), 1),
+    'isblank': (text_fn('string.isblank', lambda s: s.strip() == ''), 1),
+    'isdigit': (text_fn('string.isdigit', lambda s: s.isascii() and s.isdigit()), 1),
+    'isalpha': (text_fn('string.isalpha', str.isalpha), 1),
+    'isalnum': (text_fn('string.isalnum', str.isalnum), 1),
+    'isupper': (text_fn('string.isupper', str.isupper), 1),
+    'islower': (text_fn('string.islower', str.islower), 1),
+    'ispalindrome': (text_fn('string.ispalindrome', lambda s: s == s[::-1]), 1),
+    'padleft': (pad_fn('string.padleft', str.rjust), 2),
+    'padright': (pad_fn('string.padright', str.ljust), 2),
+    'center': (pad_fn('string.center', str.center), 2),
+    'repeat': (string_repeat, 2),
+    'contains': (text2_fn('string.contains', lambda s, p: p in s), 2),
+    'startswith': (text2_fn('string.startswith', str.startswith), 2),
+    'endswith': (text2_fn('string.endswith', str.endswith), 2),
+    'find': (text2_fn('string.find', str.find), 2),
+    'rfind': (text2_fn('string.rfind', str.rfind), 2),
+    'count': (string_count, 2),
+    'remove': (string_remove, 2),
+    'replace': (string_replace, 3),
+    'replacefirst': (string_replacefirst, 3),
+    'charat': (string_charat, 2),
+    'slice': (string_slice, 3),
+    'left': (string_left, 2),
+    'right': (string_right, 2),
+    'insert': (string_insert, 3),
+    'ord': (string_ord, 1),
+    'chr': (string_chr, 1)
 }
