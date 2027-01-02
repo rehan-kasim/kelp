@@ -1,3 +1,4 @@
-import math
-
-print(math.random(1, 10))
+import random
+random.seed(42)
+print(random.int(1, 6))
+print(random.float())
