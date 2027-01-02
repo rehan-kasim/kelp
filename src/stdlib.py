@@ -1,5 +1,5 @@
 import math
-from random import randint
+import random as pyrandom
 
 from errors import KelpRuntimeError
 
@@ -152,10 +152,37 @@ def math_gcd(a ,b):
     is_number(b, 'math.gcd')
     return math.gcd(a, b)
 
-def math_random(a, b):
-    is_number(a, 'math.random')
-    is_number(b, 'math.random')
-    return randint(a, b)
+# random module
+rng = pyrandom.Random()
+def random_range(a, b):
+    is_number(a, 'random.range')
+    is_number(b, 'random.range')
+    if a > b:
+        raise KelpRuntimeError("random.range : First number cannot be greater than the second number")
+    return rng.randrange(a, b)
+
+def random_float():
+    return rng.random()
+
+def random_int(a, b):
+    is_number(a, 'random.int')
+    is_number(b, 'random.int')
+    if a >= b:
+        raise KelpRuntimeError("First number must be smaller than the second number")
+    return rng.randint(a, b)
+
+def random_uniform(a, b):
+    is_number(a, 'random.uniform')
+    is_number(b, 'random.uniform')
+    return rng.uniform(a, b)
+
+def random_bool():
+    return rng.random() > 0.5
+    
+def random_seed(n):
+    if n != int(n):
+        raise KelpRuntimeError("random.seed : seed must be an integer")
+    rng.seed(n)
 
 MODULES = {
     'math': {
@@ -187,7 +214,14 @@ MODULES = {
         'logb':  (math_logb, 2),
         'hypot': (math_hypot, 2),
         'gcd': (math_gcd, 2),
-        'lcm': (math_lcm, 2),
-        'random': (math_random, 2)
-    }
+        'lcm': (math_lcm, 2)}
+}
+
+MODULES['random'] = {
+    'float' : (random_float, 0),
+    'bool' : (random_bool, 0),
+    'seed' : (random_seed, 1),
+    'int' : (random_int, 2),
+    'range' : (random_range, 2),
+    'uniform': (random_uniform, 2),
 }
