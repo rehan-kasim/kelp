@@ -1,5 +1,9 @@
-import math
 import random as pyrandom
+import time as pytime
+import os as pyos
+import math
+import datetime
+import sys
 
 from errors import KelpRuntimeError
 
@@ -153,6 +157,7 @@ def math_gcd(a ,b):
     return math.gcd(a, b)
 
 # random module
+
 rng = pyrandom.Random()
 def random_range(a, b):
     is_number(a, 'random.range')
@@ -183,6 +188,96 @@ def random_seed(n):
     if n != int(n):
         raise KelpRuntimeError("random.seed : seed must be an integer")
     rng.seed(n)
+
+# check
+def check_typeof(a):
+    if a is None:
+        return 'null'
+    if isinstance(a, bool):
+        return 'true/false'
+    if isinstance(a, str):
+        return 'text'
+    return 'number'
+
+def check_isnull(a):
+    return a is None
+
+def check_isnumber(a):
+    return isinstance(a, (int, float)) and not isinstance(a, bool)
+
+def check_isint(a):
+    return isinstance(a, int) and not isinstance(a, bool)
+
+def check_isfloat(a):
+    return isinstance(a, float)
+
+def check_istext(a):
+    return isinstance(a, str)
+
+def check_isbool(a):
+    return isinstance(a, bool)
+
+# time
+
+def time_now():
+    return pytime.time()
+
+def time_clock():
+    return pytime.perf_counter()
+
+def time_sleep(s):
+    is_number(s, 'time.sleep')
+    if s < 0 or s > 60:
+        raise KelpRuntimeError("time.sleep: seconds must be between 0 and 60")
+    sys.stdout.flush()
+    pytime.sleep(s)
+
+def time_today():
+    return datetime.date.today().isoformat()
+
+def time_timestr():
+    return datetime.datetime.now().strftime("%H:%M:%S")
+
+def time_year():   
+    return datetime.datetime.now().year
+def time_month():  
+    return datetime.datetime.now().month
+def time_day():    
+    return datetime.datetime.now().day
+def time_hour():   
+    return datetime.datetime.now().hour
+def time_minute(): 
+    return datetime.datetime.now().minute
+def time_second(): 
+    return datetime.datetime.now().second
+
+# os
+
+def is_int(value, name):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise KelpRuntimeError(f"'{name}' require a number")
+
+def os_exit(code):
+    is_int(code, 'os.exit')
+    sys.stdout.flush()
+    raise SystemExit(code)
+
+def os_platform():
+    if sys.platform.startswith('win'):
+        return 'windows'
+    if sys.platform.startswith('linux'):
+        return 'linux'
+    if sys.platform == 'darwin':
+        return 'mac'
+    return 'other'
+
+def os_getenv(name):
+    if not isinstance(name, str):
+        raise KelpRuntimeError(f"os.getenc : {name} needs text")
+    return pyos.environ.get(name)
+
+def os_cwd():
+    return pyos.getcwd()
 
 MODULES = {
     'math': {
@@ -224,4 +319,21 @@ MODULES['random'] = {
     'int' : (random_int, 2),
     'range' : (random_range, 2),
     'uniform': (random_uniform, 2),
+}
+
+MODULES['check'] = {
+    'typeof':   (check_typeof, 1),
+    'isnull':   (check_isnull, 1),
+    'isnumber': (check_isnumber, 1),
+    'isint':    (check_isint, 1),
+    'isfloat':  (check_isfloat, 1),
+    'istext':   (check_istext, 1),
+    'isbool':   (check_isbool, 1),
+}
+
+MODULES['os'] = {
+    'exit':     (os_exit, 1),
+    'platform': (os_platform, 0),
+    'getenv':   (os_getenv, 1),
+    'cwd':      (os_cwd, 0),
 }
