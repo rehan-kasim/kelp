@@ -1,8 +1,12 @@
-let name = input("Name: ")
-print("Hi " + name)
+import convert
 
-let age = int(input("Age: "))
-print(age + 1)
-
-let empty = input()
-print("got: " + empty)
+print(convert.tonumber("42"))
+print(convert.tonumber("3.5"))
+print(convert.tonumber("  7  "))
+print(convert.isnumeric("abc"))
+print(convert.isnumeric("12"))
+print(convert.tohex(255))
+print(convert.tobinary(10))
+print(convert.tooctal(8))
+print(convert.fromhex("ff"))
+print(convert.frombinary("1010"))
