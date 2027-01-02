@@ -118,7 +118,7 @@ file.write("notes.txt", "hello")
 print(file.read("notes.txt"))
 ```
 ## Modules
-use the import keyword to import builtin library (math and random more comming soon)
+use the import keyword to import builtin library (math, random, os, check)
 ```
 import math
 import random
