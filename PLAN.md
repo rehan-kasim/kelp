@@ -1,9 +1,6 @@
 # Kelp Plans
 Everything In this File Will be added to the language
 
-## Data types
-- [ ] Fronds (kelp's own list / arrays also wroks as objects , driven from lua's tables)(I will be cooked making this)
-
 ## Strings
 - [ ] String length, indexing and slicing(will be added)
 - [ ] string functions(after function is done)(i dont know when i will add this)
