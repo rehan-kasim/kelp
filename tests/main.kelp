@@ -1,4 +1,8 @@
-import random
-random.seed(42)
-print(random.int(1, 6))
-print(random.float())
+let name = input("Name: ")
+print("Hi " + name)
+
+let age = int(input("Age: "))
+print(age + 1)
+
+let empty = input()
+print("got: " + empty)
