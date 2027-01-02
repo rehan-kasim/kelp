@@ -15,6 +15,8 @@ def run(code, path):
         print(f"Kelp SyntaxError {error}")
     except KelpRuntimeError as error:
         print(f"Kelp RuntimeError {error}")
+    except KeyboardInterrupt:
+        print("\n Stopped")
 
 def main():
     if len(sys.argv) != 2:
