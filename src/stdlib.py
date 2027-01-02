@@ -279,6 +279,72 @@ def os_getenv(name):
 def os_cwd():
     return pyos.getcwd()
 
+# file modules
+
+def is_text(value, name):
+    if not isinstance(value, str):
+        raise KelpRuntimeError(f"'{name}' needs string")
+    return value
+
+MAX_FILE_SIZE = 10000000
+
+def check_path(path, name):
+    is_text(path, name)
+    if path == '':
+        raise KelpRuntimeError(f"'{name}' path cannot be empty")
+    if '\0' in path:
+        raise KelpRuntimeError(f"'{name}' path is not valid")
+    return path
+
+def file_read(path):
+    check_path(path, 'file.read')
+    try:
+        if pyos.path.getsize(path) > MAX_FILE_SIZE:
+            raise KelpRuntimeError("file.read: File too large")
+        with open(path, 'r', encoding='utf-8') as f:
+            return f.read
+    except FileNotFoundError:
+        raise KelpRuntimeError(f"file.read : '{path}' not found")
+    except UnicodeDecodeError:
+        raise KelpRuntimeError(f"file.read : '{path}' is not a valid UTF-8 text")
+    except OSError:
+        raise KelpRuntimeError(f"file.read : Cannot read '{path}'")
+
+def file_write(path, text):
+    check_path(path, 'file.write')
+    is_text(path, 'file.write')
+    if len(text) > MAX_FILE_SIZE:
+        raise KelpRuntimeError("file.write : File too large")
+    try:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
+    except OSError:
+        raise KelpRuntimeError(f"file.write : cannot write '{path}'")
+    
+def file_exists(path):
+    check_path(path, 'file.exists')
+    return pyos.path.exists(path)
+
+def file_delete(path):
+    check_path(path, 'file.delete')
+    if not pyos.path.exists(path):
+        raise KelpRuntimeError(f"file.delete: '{path}' not found")
+    if pyos.path.isdir(path):
+        raise KelpRuntimeError(f"file.delete: '{path}' is a folder, not a file")
+    try:
+        pyos.remove(path)
+    except OSError:
+        raise KelpRuntimeError(f"file.delete: cannot delete '{path}'")
+
+def file_size(path):
+    check_path(path, 'file.size')
+    try:
+        return pyos.path.getsize(path)
+    except FileNotFoundError:
+        raise KelpRuntimeError(f"file.size: '{path}' not found")
+    except OSError:
+        raise KelpRuntimeError(f"file.size: cannot read '{path}'")
+
 MODULES = {
     'math': {
         'pi': math.pi,
