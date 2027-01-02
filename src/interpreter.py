@@ -6,8 +6,24 @@ from parser import parser
 from stdlib import MODULES
 
 # kelpreter
-loaded = {}
 
+def  builtin_input(arg_values):
+    if len(arg_values) > 1:
+        raise KelpRuntimeError(f"'input' excepts 0 or 1 , got '{len(arg_values)}'")
+    prompt = ""
+    if len(arg_values) == 1:
+        prompt = arg_values[0]
+    if not isinstance(prompt, str):
+        raise KelpRuntimeError("'input' prompt must be text")
+    try:
+        return input(prompt)
+    except EOFError:
+        raise KelpRuntimeError("'input' found no more input")
+BUILTIN = {
+    'input' : builtin_input
+}
+
+loaded = {}
 def run_module(statements, scope):
     for stmt in statements:
         if stmt['type'] == 'FUNCTION':
@@ -20,7 +36,7 @@ def run_module(statements, scope):
 def run_function(func, name, arg_values):
     if len(arg_values) != len(func['params']):
         raise KelpRuntimeError(f"'{name}' expects '{len(func['params'])}' arguments got '{len(arg_values)}' arguments")
-        
+
     function_scope = Scope(parent = func['home'])
 
     for pname, value in zip(func['params'], arg_values):
@@ -31,12 +47,16 @@ def run_function(func, name, arg_values):
         return signal.value
 
     return None
-    
+
 def call_function(call, variables):
+    if call['name'] in BUILTIN:
+        arg_values = [get_value(arg, variables) for arg in call['args']]
+        return BUILTIN[call['name']](arg_values)
+
     func = variables.lookup(call['name'])
     if not isinstance(func, dict) or func.get('type') != 'FUNCTION':
         raise KelpRuntimeError(f"'{call['name']}' not function")
-        
+
     arg_values = [get_value(arg, variables) for arg in call['args']]
     return run_function(func, call['name'], arg_values)
 
@@ -86,14 +106,14 @@ def load_file_module(name, variables):
         code = f.read()
     run_module(parser(lexer(code)), scope)
     return scope
-    
+
 def to_text(value):
     return str(format_value(value))
 
 def convert(target, value):
     if value is None:
         raise KelpRuntimeError(f"Cannot convert null to {target}")
-    
+
     if target == 'str':
         return to_text(value)
 
@@ -145,7 +165,7 @@ def execute_statement(stmt, variables):
     elif stmt['type'] == 'CONST':
         variables.define(stmt['name'], get_value(stmt['value'], variables), True)
 
-    elif stmt['type'] == 'ASSIGN': 
+    elif stmt['type'] == 'ASSIGN':
         variables.assign(stmt['name'], get_value(stmt['value'], variables))
 
     elif stmt['type'] == 'PRINT':
@@ -179,7 +199,7 @@ def execute_statement(stmt, variables):
                 break
             except ContinueSignal:
                 pass
-            
+
 
     elif stmt['type'] == 'FOR':
         loop_scope = Scope(parent=variables)
@@ -213,7 +233,7 @@ def execute_statement(stmt, variables):
         if stmt['value'] is not None:
             value = get_value(stmt['value'], variables)
         raise ReturnSignal(value)
-            
+
 def type_name(value):
     if value == None:
         return 'null'
@@ -241,7 +261,7 @@ def compare(op, left, right):
 
     if left_type == 'null':
         raise KelpRuntimeError(f"Cannot use '{op}' with null")
-    
+
     if op == '>':
         return left > right
     if op == '<':
@@ -264,7 +284,7 @@ def require_bool(value, op):
     if not isinstance(value, bool):
         raise KelpRuntimeError(f"'{op}' needs true/false value")
     return value
-    
+
 def apply_operater(op, left, right):
 
     if left == None or right == None:
@@ -279,7 +299,7 @@ def apply_operater(op, left, right):
         raise KelpRuntimeError(f"Cannot use '{op}' with string")
 
     if op == '+':
-        return left + right   
+        return left + right
 
     if op == '-':
         return left - right
@@ -301,7 +321,7 @@ def apply_operater(op, left, right):
         result = left % right
         return result
 
-    if op == '**': 
+    if op == '**':
         if left == 0 and right < 0:
             raise KelpRuntimeError("Cannot raise 0 to negative power")
 
@@ -311,13 +331,13 @@ def apply_operater(op, left, right):
         if right > 10000:
             raise KelpRuntimeError("Power too large")
 
-        try: 
+        try:
             result = left ** right
         except OverflowError:
             raise KelpRuntimeError("Result too large")
 
         return result
-        
+
 def get_value(value, variables):
 
     kind = value['kind']
@@ -346,17 +366,17 @@ def get_value(value, variables):
             return not require_bool(operand, 'not')
 
         if op == '-':
-            
+
             if type_name(operand) != 'number':
                 raise KelpRuntimeError(f"Cannot negate {type_name(operand)}")
             return -operand
-        
+
 
     if kind == 'COMPARE':
         left = get_value(value['left'], variables)
         right = get_value(value['right'], variables)
         return compare(value['op'], left, right)
-        
+
     if kind == 'BINARY':
         left = get_value(value['left'], variables)
         right = get_value(value['right'], variables)
@@ -375,7 +395,7 @@ def get_value(value, variables):
         module_name = value['module']
         name = value['name']
         module = variables.root().modules.get(module_name)
-        
+
         if module is None:
             raise KelpRuntimeError(f"Module '{module_name}' is not imported")
         if isinstance(module, dict):
@@ -385,22 +405,22 @@ def get_value(value, variables):
             if isinstance(member, tuple):
                 raise KelpRuntimeError(f"'{module_name}.{name}' is a function it needs ( )")
             return member
-    
+
         if name not in module.values:
             raise KelpRuntimeError(f"Module '{module_name}' has no member '{name}'")
         member = module.values[name]
-        
+
         if isinstance(member, dict) and member.get('type') == 'FUNCTION':
             raise KelpRuntimeError(f"'{module_name}.{name}' is a function it needs ( )")
         return member
 
     return value['value']
-    
+
 def interpreter(statements, folder):
     loaded.clear()
     scope = Scope()
     scope.folder = folder
-    
+
     try:
         run_module(statements, scope)
     except (BreakSignal, ContinueSignal):
@@ -449,5 +469,3 @@ class Scope:
                 return
             scope = scope.parent
         raise KelpRuntimeError(f"Cannot assign to undeclared variable variable '{name}'")
-        
-            
