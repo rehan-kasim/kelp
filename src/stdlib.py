@@ -356,6 +356,59 @@ def file_size(path):
     except OSError:
         raise KelpRuntimeError(f"file.size: cannot read '{path}'")
 
+# convert module
+
+def convert_tonumber(s):
+    is_text(s, 'convert.number')
+    s = s.strip
+    if s == "" or "_" in s:
+        raise KelpRuntimeError(f"convert.tonumber : '{s}' not a number")
+    try:
+        return int(s)
+    except ValueError:
+        pass
+    try:
+        result = float(s)
+    except ValueError:
+        raise KelpRuntimeError(f"convert.tonumber : '{s}' is not a number")
+    if not math.isfinite(result):
+        raise KelpRuntimeError(f"convert.tonumber : '{s}' is not a number")
+    return result
+
+def convert_isnumeric(s):
+    is_text(s, 'convert.isnumeric')
+    try:
+        convert_tonumber(s)
+        return True
+    except KelpRuntimeError:
+        return False
+
+def convert_tohex(n):
+    is_int(n, 'convert.tohex')
+    return format(n, 'x')
+
+def convert_tobinary(n):
+    is_int(n, 'convert.tobinary')
+    return format(n, 'b')
+
+def convert_tooctal(n):
+    is_int(n, 'convert.tooctal')
+    return format(n, 'o')
+
+# helper functions of convert
+def parse_base(s, base, digits, name):
+    is_text(s, name)
+    body = s.removeprefix('-')
+    if body == '' or any(ch not in digits for ch in body.lower()):
+        raise KelpRuntimeError(f"{name}: '{s}' is not valid")
+    return int(s, base)
+    
+def convert_fromhex(s):
+    return parse_base(s, 16, '0123456789abcdef', 'convert.fromhex')
+
+def convert_frombinary(s):
+    return parse_base(s, 2, '01', 'convert.frombinary')
+
 MODULES = {
     'math': {
         'pi': math.pi,
@@ -422,4 +475,14 @@ MODULES['file'] = {
     'exists': (file_exists, 1),
     'delete': (file_delete, 1),
     'size':   (file_size, 1),
+}
+
+MODULES['convert'] = {
+    'tonumber':   (convert_tonumber, 1),
+    'isnumeric':  (convert_isnumeric, 1),
+    'tohex':      (convert_tohex, 1),
+    'tobinary':   (convert_tobinary, 1),
+    'tooctal':    (convert_tooctal, 1),
+    'fromhex':    (convert_fromhex, 1),
+    'frombinary': (convert_frombinary, 1),
 }
